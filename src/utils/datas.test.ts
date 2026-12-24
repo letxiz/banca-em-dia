@@ -1,4 +1,4 @@
-import { dataHoraLocal, dataLocal, diaDaSemana, horaLocal } from './datas';
+import { dataHoraLocal, dataLocal, dataPorExtenso, diaDaSemana, horaLocal } from './datas';
 
 describe('datas no fuso do aparelho', () => {
   it('venda às 21:30 fica no mesmo dia', () => {
@@ -20,5 +20,10 @@ describe('datas no fuso do aparelho', () => {
     expect(diaDaSemana('2027-01-03')).toBe(0); // domingo
     expect(diaDaSemana('2027-01-04')).toBe(1); // segunda
     expect(diaDaSemana('2027-01-09')).toBe(6); // sábado
+  });
+
+  it('escreve a data por extenso', () => {
+    expect(dataPorExtenso('2027-01-04')).toBe('Segunda, 4 de janeiro');
+    expect(dataPorExtenso('2026-12-26')).toBe('Sábado, 26 de dezembro');
   });
 });

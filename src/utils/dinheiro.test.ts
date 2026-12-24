@@ -1,4 +1,4 @@
-import { formatarReais, lerReais } from './dinheiro';
+import { digitar, formatarDigitado, formatarReais, lerReais, type Tecla } from './dinheiro';
 
 describe('formatarReais', () => {
   it.each([
@@ -34,4 +34,38 @@ describe('lerReais', () => {
       expect(lerReais(texto)).toBeNull();
     },
   );
+});
+
+describe('teclado do valor', () => {
+  const tocar = (...teclas: Tecla[]) => teclas.reduce(digitar, '');
+
+  it.each<[Tecla[], string]>([
+    [['3', '2'], '32'],
+    [['3', '2', ',', '5', '0'], '32,50'],
+    [[',', '5'], '0,5'],
+    [['0', '0', '7'], '7'],
+    [['3', ',', ',', '5'], '3,5'],
+    [['1', ',', '2', '3', '4'], '1,23'],
+    [['1', '2', '3', '4', '5', '6', '7'], '123456'],
+    [['3', '2', 'apagar'], '3'],
+    [['3', ',', 'apagar'], '3'],
+    [[',', 'apagar'], ''],
+    [['apagar'], ''],
+  ])('%j mostra "%s"', (teclas, esperado) => {
+    expect(tocar(...teclas)).toBe(esperado);
+  });
+
+  it('tudo o que dá para digitar pode ser lido', () => {
+    expect(lerReais(tocar('3', ','))).toBe(300);
+    expect(lerReais(tocar(',', '5'))).toBe(50);
+    expect(lerReais(tocar('9', '9', '9', '9', '9', '9', ',', '9', '9'))).toBe(99999999);
+  });
+
+  it.each([
+    ['', 'R$ 0'],
+    ['32,', 'R$ 32,'],
+    ['1234,5', 'R$ 1.234,5'],
+  ])('"%s" aparece como "%s"', (texto, esperado) => {
+    expect(formatarDigitado(texto)).toBe(esperado);
+  });
 });

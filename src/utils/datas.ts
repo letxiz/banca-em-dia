@@ -25,3 +25,15 @@ export function diaDaSemana(data: string): number {
   // Meio-dia evita erro em dias em que o horário de verão pula a meia-noite.
   return new Date(ano, mes - 1, dia, 12).getDay();
 }
+
+const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const MESES = [
+  'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
+  'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro',
+];
+
+/** '2027-01-04' → "Segunda, 4 de janeiro" */
+export function dataPorExtenso(data: string): string {
+  const [, mes, dia] = data.split('-').map(Number);
+  return `${DIAS[diaDaSemana(data)]}, ${dia} de ${MESES[mes - 1]}`;
+}
