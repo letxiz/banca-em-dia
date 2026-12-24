@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Um envio novo na mesma branch cancela a conferência anterior.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    name: Lint, tipos e testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # O servidor usa UTC, e nele um erro de fuso nas datas passaria despercebido.
+      TZ: America/Manaus
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.14.0
+          cache: true
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Instalar dependências
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      # Roda mesmo se o passo anterior falhar, para mostrar todos os erros de uma vez.
+      - name: Tipos
+        if: ${{ !cancelled() }}
+        run: pnpm typecheck
+
+      - name: Testes
+        if: ${{ !cancelled() }}
+        run: pnpm test
