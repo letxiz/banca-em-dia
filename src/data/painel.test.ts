@@ -61,6 +61,15 @@ describe('limiteDoMei', () => {
     expect(await limiteDoMei(db, '2027-08-01')).toBeNull();
   });
 
+  it('não conta o que foi vendido antes de abrir o MEI', async () => {
+    await gravarConfig(db, 'modo_mei', '1');
+    await gravarConfig(db, 'data_abertura', '2027-07-10');
+    await vender('2027-07-09', 300000);
+    expect(await limiteDoMei(db, '2027-07-09')).toBeNull();
+    await vender('2027-07-10', 20000);
+    expect(await limiteDoMei(db, '2027-07-10')).toMatchObject({ faturadoCent: 20000 });
+  });
+
   it('soma só o ano atual e avisa perto do limite', async () => {
     await gravarConfig(db, 'modo_mei', '1');
     await gravarConfig(db, 'data_abertura', '2026-03-01');

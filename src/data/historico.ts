@@ -43,7 +43,7 @@ export async function listarHistorico(
   const linhas = await db.getAllAsync<LinhaHistorico>(
     `SELECT id, venda_id, acao, antes, depois, feito_em FROM venda_historico
      WHERE (? IS NULL OR venda_id = ?) AND (? IS NULL OR acao = ?)
-     ORDER BY id DESC`,
+     ORDER BY feito_em DESC, id DESC`,
     [vendaId, vendaId, acao, acao],
   );
   return linhas.map((linha) => ({
