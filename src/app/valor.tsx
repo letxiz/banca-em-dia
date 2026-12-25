@@ -34,7 +34,8 @@ function ValorDaVenda({ forma }: { forma: Forma }) {
     salvando.current = true;
     try {
       setRecente(await salvarVenda(db, { valorCent, forma }));
-    } catch {
+    } catch (erro) {
+      console.error('Falha ao salvar a venda:', erro);
       salvando.current = false;
       Alert.alert('A venda não foi salva', 'Toque em Salvar venda para tentar de novo.');
       return;

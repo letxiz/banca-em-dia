@@ -4,7 +4,7 @@ import { dataHoraLocal, dataLocal, horaLocal } from '@/utils/datas';
 
 import type { Banco } from './db';
 
-export type Forma = 'dinheiro' | 'pix' | 'cartao';
+export type Forma = 'dinheiro' | 'pix' | 'debito' | 'credito';
 
 export type Venda = {
   id: string;
@@ -105,7 +105,7 @@ export async function totaisEntre(db: Banco, inicio: string, fim: string): Promi
   const totais: Totais = {
     totalCent: 0,
     quantidade: 0,
-    porForma: { dinheiro: 0, pix: 0, cartao: 0 },
+    porForma: { dinheiro: 0, pix: 0, debito: 0, credito: 0 },
   };
   for (const { forma, total, quantidade } of linhas) {
     totais.totalCent += total;

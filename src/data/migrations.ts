@@ -9,7 +9,7 @@ CREATE TABLE venda (
   data        TEXT NOT NULL,                 -- 'YYYY-MM-DD' local
   hora        TEXT NOT NULL,                 -- 'HH:MM' local
   valor_cent  INTEGER NOT NULL CHECK (valor_cent > 0),
-  forma       TEXT NOT NULL CHECK (forma IN ('dinheiro','pix','cartao')),
+  forma       TEXT NOT NULL CHECK (forma IN ('dinheiro','pix','debito','credito')),
   apagada     INTEGER NOT NULL DEFAULT 0,
   criado_em   TEXT NOT NULL,                 -- 'YYYY-MM-DD HH:MM:SS' local
   editada_em  TEXT

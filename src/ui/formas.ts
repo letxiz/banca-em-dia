@@ -1,4 +1,4 @@
-import { Banknote, CreditCard, QrCode, type LucideIcon } from 'lucide-react-native';
+import { Banknote, CreditCard, QrCode, WalletCards, type LucideIcon } from 'lucide-react-native';
 
 import type { Forma } from '@/data/vendas';
 
@@ -14,10 +14,16 @@ export const formas: Record<Forma, DadosDaForma> = {
     Icone: Banknote,
   },
   pix: { nome: 'Pix', comPreposicao: 'no Pix', cor: cores.pix, Icone: QrCode },
-  cartao: { nome: 'Cartão', comPreposicao: 'no cartão', cor: cores.cartao, Icone: CreditCard },
+  debito: { nome: 'Débito', comPreposicao: 'no débito', cor: cores.debito, Icone: CreditCard },
+  credito: {
+    nome: 'Crédito',
+    comPreposicao: 'no crédito',
+    cor: cores.credito,
+    Icone: WalletCards,
+  },
 };
 
-export const ordemDasFormas: readonly Forma[] = ['dinheiro', 'pix', 'cartao'];
+export const ordemDasFormas: readonly Forma[] = ['dinheiro', 'pix', 'debito', 'credito'];
 
 export function ehForma(valor: unknown): valor is Forma {
   return typeof valor === 'string' && Object.hasOwn(formas, valor);

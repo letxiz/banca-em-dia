@@ -9,6 +9,7 @@ import {
   salvarVenda,
   totaisEntre,
   vendasEntre,
+  type Forma,
 } from './vendas';
 
 let mockProximoId = 0;
@@ -28,6 +29,11 @@ describe('salvar e listar', () => {
     const salva = await salvarVenda(db, { valorCent: 3200, forma: 'pix' }, as(21, 30));
     expect(salva).toMatchObject({ data: DIA, hora: '21:30', valorCent: 3200, forma: 'pix' });
     expect(await buscarVenda(db, salva.id)).toEqual(salva);
+  });
+
+  it.each<Forma>(['dinheiro', 'pix', 'debito', 'credito'])('aceita a forma %s', async (forma) => {
+    const { id } = await salvarVenda(db, { valorCent: 100, forma }, as(9));
+    expect(await buscarVenda(db, id)).toMatchObject({ forma });
   });
 
   it.each([0, -100, 10.5, NaN])('recusa o valor %p', async (valorCent) => {
@@ -56,12 +62,14 @@ describe('totais', () => {
     await salvarVenda(db, { valorCent: 1000, forma: 'dinheiro' }, as(8));
     await salvarVenda(db, { valorCent: 2000, forma: 'pix' }, as(9));
     await salvarVenda(db, { valorCent: 500, forma: 'pix' }, as(10));
-    const errada = await salvarVenda(db, { valorCent: 9999, forma: 'cartao' }, as(11));
+    await salvarVenda(db, { valorCent: 700, forma: 'debito' }, as(10));
+    await salvarVenda(db, { valorCent: 4000, forma: 'credito' }, as(10));
+    const errada = await salvarVenda(db, { valorCent: 9999, forma: 'debito' }, as(11));
     await apagarVenda(db, errada.id);
     expect(await totaisEntre(db, DIA, DIA)).toEqual({
-      totalCent: 3500,
-      quantidade: 3,
-      porForma: { dinheiro: 1000, pix: 2500, cartao: 0 },
+      totalCent: 8200,
+      quantidade: 5,
+      porForma: { dinheiro: 1000, pix: 2500, debito: 700, credito: 4000 },
     });
   });
 
@@ -69,7 +77,7 @@ describe('totais', () => {
     expect(await totaisEntre(db, DIA, DIA)).toEqual({
       totalCent: 0,
       quantidade: 0,
-      porForma: { dinheiro: 0, pix: 0, cartao: 0 },
+      porForma: { dinheiro: 0, pix: 0, debito: 0, credito: 0 },
     });
   });
 });

@@ -2,7 +2,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { setStatusBarStyle } from 'expo-status-bar';
 import { useCallback } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { apagarVenda, type Venda } from '@/data/vendas';
@@ -16,6 +16,8 @@ import { dataPorExtenso } from '@/utils/datas';
 import { formatarReais } from '@/utils/dinheiro';
 
 const QUANTAS_ULTIMAS = 3;
+// Abaixo disso, "Dinheiro" não cabe em meia tela, e os botões ficam um embaixo do outro.
+const LARGURA_PARA_DUAS_COLUNAS = 290;
 
 // Provisório: vira navegação quando as telas de correção e de vendas do dia existirem.
 const avisarEmBreve = () => Alert.alert('Em breve', 'Esta parte ainda está sendo feita.');
@@ -23,6 +25,8 @@ const avisarEmBreve = () => Alert.alert('Em breve', 'Esta parte ainda está send
 export default function TelaVender() {
   const db = useSQLiteContext();
   const { top } = useSafeAreaInsets();
+  const { width, fontScale } = useWindowDimensions();
+  const duasColunas = width / fontScale >= LARGURA_PARA_DUAS_COLUNAS;
   const { dados, falhou, recarregar } = useVendasDeHoje();
   const { recente, setRecente } = useVendaRecente();
   const fecharAviso = useCallback(() => setRecente(null), [setRecente]);
@@ -39,7 +43,8 @@ export default function TelaVender() {
     fecharAviso();
     try {
       await apagarVenda(db, venda.id);
-    } catch {
+    } catch (erro) {
+      console.error('Falha ao desfazer a venda:', erro);
       Alert.alert('Não deu para desfazer', 'A venda continua salva. Tente de novo.');
     }
     await recarregar();
@@ -78,24 +83,26 @@ export default function TelaVender() {
           <Text style={styles.titulo} accessibilityRole="header">
             Nova venda
           </Text>
-          {ordemDasFormas.map((forma) => {
-            const { nome, cor, Icone } = formas[forma];
-            return (
-              <Pressable
-                key={forma}
-                accessibilityRole="button"
-                accessibilityLabel={`Nova venda ${formas[forma].comPreposicao}`}
-                onPress={() => router.navigate({ pathname: '/valor', params: { forma } })}
-                style={({ pressed }) => [
-                  styles.botaoForma,
-                  { backgroundColor: cor },
-                  pressed && styles.apertado,
-                ]}>
-                <Icone color={cores.superficie} size={28} />
-                <Text style={styles.textoForma}>{nome}</Text>
-              </Pressable>
-            );
-          })}
+          <View style={styles.botoes}>
+            {ordemDasFormas.map((forma) => {
+              const { nome, cor, Icone } = formas[forma];
+              return (
+                <Pressable
+                  key={forma}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Nova venda ${formas[forma].comPreposicao}`}
+                  onPress={() => router.navigate({ pathname: '/valor', params: { forma } })}
+                  style={({ pressed }) => [
+                    styles.botaoForma,
+                    { backgroundColor: cor, flexBasis: duasColunas ? '45%' : '100%' },
+                    pressed && styles.apertado,
+                  ]}>
+                  <Icone color={cores.superficie} size={28} />
+                  <Text style={styles.textoForma}>{nome}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
 
           <View style={styles.topoUltimas}>
             <Text style={styles.titulo} accessibilityRole="header">
@@ -123,7 +130,7 @@ export default function TelaVender() {
             <Text style={styles.dica}>
               {ultimas.length > 0
                 ? 'Errou o valor? Toque no lápis para corrigir.'
-                : 'Nenhuma venda hoje. Toque em Dinheiro, Pix ou Cartão para começar.'}
+                : 'Nenhuma venda hoje. Toque em Dinheiro, Pix, Débito ou Crédito para começar.'}
             </Text>
           )}
         </View>
@@ -164,10 +171,10 @@ const styles = StyleSheet.create({
     color: cores.superficie,
     fontVariant: ['tabular-nums'],
   },
-  // Quebra para a linha de baixo quando os valores ou a letra são grandes.
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
   chip: {
     flexGrow: 1,
+    flexBasis: '45%',
     paddingVertical: 8,
     paddingHorizontal: 12,
     borderRadius: 14,
@@ -188,15 +195,17 @@ const styles = StyleSheet.create({
     color: cores.texto,
   },
   erro: { fontFamily: fontes.forte, fontSize: tamanhos.texto, color: cores.alerta },
+  botoes: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   botaoForma: {
+    flexGrow: 1,
     minHeight: alturas.botaoForma,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 12,
+    gap: 8,
     borderRadius: cantos.botao,
   },
-  textoForma: { fontFamily: fontes.extraForte, fontSize: 22, color: cores.superficie },
+  textoForma: { fontFamily: fontes.extraForte, fontSize: 20, color: cores.superficie },
   topoUltimas: {
     flexDirection: 'row',
     alignItems: 'center',

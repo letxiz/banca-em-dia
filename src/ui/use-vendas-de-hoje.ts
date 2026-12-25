@@ -20,7 +20,8 @@ export function useVendasDeHoje() {
       const totais = await totaisEntre(db, hoje, hoje);
       setDados({ hoje, vendas, totais });
       setFalhou(false);
-    } catch {
+    } catch (erro) {
+      console.error('Falha ao ler as vendas:', erro);
       setFalhou(true);
     }
   }, [db]);
