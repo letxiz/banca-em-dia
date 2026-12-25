@@ -34,6 +34,11 @@ export default function TelaMais() {
         {dados && (
           <>
             <CartaoMei mei={dados.mei} hoje={dados.hoje} aoMudar={recarregar} />
+            <Botao
+              texto="Baixar vendas (Excel ou PDF)"
+              tipo="destaque"
+              onPress={() => router.navigate('/baixar')}
+            />
             <CartaoBackup ultimo={dados.ultimoBackup} hoje={dados.hoje} aoMudar={recarregar} />
           </>
         )}

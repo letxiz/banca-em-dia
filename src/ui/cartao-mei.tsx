@@ -1,22 +1,23 @@
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Alert, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { gravarConfig, type Atividade, type Config } from '@/data/config';
 import type { DadosDoMei } from '@/data/mei';
-import { formatarDataDigitada, lerDataDeAbertura } from '@/domain/mei';
+import { lerDataDeAbertura } from '@/domain/mei';
+import { dataCompleta } from '@/utils/datas';
 import { formatarReais } from '@/utils/dinheiro';
 
+import { CampoData } from './campo-data';
 import { Cartao } from './cartao';
-import { alturas, cantos, cores, fontes, tamanhos } from './tema';
+import { Opcoes } from './opcoes';
+import { alturas, cores, fontes, tamanhos } from './tema';
 
 const ATIVIDADES: readonly { valor: Atividade; nome: string }[] = [
   { valor: 'comercio', nome: 'Vendo produtos' },
   { valor: 'servicos', nome: 'Presto serviços' },
   { valor: 'ambos', nome: 'Os dois' },
 ];
-
-const comBarras = (data: string) => data.split('-').reverse().join('/');
 
 type Props = { mei: DadosDoMei; hoje: string; aoMudar: () => void };
 
@@ -56,23 +57,11 @@ export function CartaoMei({ mei, hoje, aoMudar }: Props) {
             aoSalvar={(data) => gravar('data_abertura', data)}
           />
           <Text style={styles.rotulo}>O que você faz</Text>
-          <View style={styles.opcoes} accessibilityRole="radiogroup">
-            {ATIVIDADES.map(({ valor, nome }) => {
-              const escolhida = valor === mei.atividade;
-              return (
-                <Pressable
-                  key={valor}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: escolhida }}
-                  onPress={() => gravar('atividade', valor)}
-                  style={[styles.opcao, escolhida && styles.opcaoEscolhida]}>
-                  <Text style={[styles.textoOpcao, escolhida && styles.textoOpcaoEscolhida]}>
-                    {nome}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
+          <Opcoes
+            opcoes={ATIVIDADES}
+            escolhida={mei.atividade}
+            aoEscolher={(atividade) => gravar('atividade', atividade)}
+          />
           <Valores mei={mei} hoje={hoje} />
         </>
       )}
@@ -83,11 +72,10 @@ export function CartaoMei({ mei, hoje, aoMudar }: Props) {
 type PropsData = { data: string | null; hoje: string; aoSalvar: (data: string) => void };
 
 function DataDeAbertura({ data, hoje, aoSalvar }: PropsData) {
-  const [texto, setTexto] = useState(data ? comBarras(data) : '');
+  const [texto, setTexto] = useState(data ? dataCompleta(data) : '');
   const errada = texto.length === 10 && lerDataDeAbertura(texto, hoje) === null;
 
-  function mudar(digitado: string) {
-    const novo = formatarDataDigitada(digitado);
+  function mudar(novo: string) {
     setTexto(novo);
     const lida = lerDataDeAbertura(novo, hoje);
     if (lida && lida !== data) {
@@ -96,26 +84,14 @@ function DataDeAbertura({ data, hoje, aoSalvar }: PropsData) {
   }
 
   return (
-    <>
-      <Text style={styles.rotulo}>Dia em que o MEI foi aberto</Text>
-      <TextInput
-        accessibilityLabel="Dia em que o MEI foi aberto"
-        value={texto}
-        onChangeText={mudar}
-        // Data pela metade não foi salva: volta a mostrar a que vale.
-        onBlur={() => data && setTexto(comBarras(data))}
-        keyboardType="number-pad"
-        maxLength={10}
-        placeholder="dia/mês/ano"
-        placeholderTextColor={cores.textoSuave}
-        style={[styles.campo, errada && styles.campoErrado]}
-      />
-      {errada && (
-        <Text style={styles.erro} accessibilityRole="alert">
-          Confira a data. Exemplo: 04/01/2027
-        </Text>
-      )}
-    </>
+    <CampoData
+      rotulo="Dia em que o MEI foi aberto"
+      texto={texto}
+      aoMudar={mudar}
+      // Data pela metade não foi salva: volta a mostrar a que vale.
+      aoSair={() => data && setTexto(dataCompleta(data))}
+      erro={errada ? 'Confira a data. Exemplo: 04/01/2027' : null}
+    />
   );
 }
 
@@ -134,7 +110,7 @@ function Valores({ mei: { valores, dataAbertura }, hoje }: { mei: DadosDoMei; ho
       )}
       {dataAbertura > hoje && (
         <Text style={styles.suave}>
-          O limite aparece no Painel a partir de {comBarras(dataAbertura)}.
+          O limite aparece no Painel a partir de {dataCompleta(dataAbertura)}.
         </Text>
       )}
     </View>
@@ -155,31 +131,6 @@ const styles = StyleSheet.create({
   texto: { flex: 1, fontFamily: fontes.media, fontSize: tamanhos.texto, color: cores.texto },
   rotulo: { marginTop: 4, fontFamily: fontes.media, fontSize: tamanhos.texto, color: cores.texto },
   suave: { fontFamily: fontes.normal, fontSize: tamanhos.texto, color: cores.textoSuave },
-  campo: {
-    minHeight: 56,
-    paddingHorizontal: 14,
-    borderRadius: cantos.botao,
-    borderWidth: 2,
-    borderColor: cores.borda,
-    fontFamily: fontes.forte,
-    fontSize: 20,
-    color: cores.texto,
-  },
-  campoErrado: { borderColor: cores.alerta },
-  erro: { fontFamily: fontes.forte, fontSize: tamanhos.texto, color: cores.alerta },
-  opcoes: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  opcao: {
-    flexGrow: 1,
-    minHeight: alturas.botao,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 12,
-    borderRadius: cantos.botao,
-    backgroundColor: cores.menta,
-  },
-  opcaoEscolhida: { backgroundColor: cores.primaria },
-  textoOpcao: { fontFamily: fontes.forte, fontSize: tamanhos.texto, color: cores.primaria },
-  textoOpcaoEscolhida: { color: cores.superficie },
   valores: { gap: 4, marginTop: 4 },
   valor: {
     flexDirection: 'row',

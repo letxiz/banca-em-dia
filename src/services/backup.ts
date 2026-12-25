@@ -1,10 +1,11 @@
 import * as DocumentPicker from 'expo-document-picker';
-import { File, Paths } from 'expo-file-system';
-import * as Sharing from 'expo-sharing';
+import { File } from 'expo-file-system';
 
 import { lerCopia, montarCopia, type Copia } from '@/data/backup';
 import type { Banco } from '@/data/db';
 import { dataLocal } from '@/utils/datas';
+
+import { criarArquivo, compartilhar } from './arquivos';
 
 /** Bem acima de muitos anos de vendas. Evita travar o celular abrindo um vídeo por engano. */
 const TAMANHO_MAXIMO = 50 * 1024 * 1024;
@@ -15,27 +16,23 @@ const TAMANHO_MAXIMO = 50 * 1024 * 1024;
  */
 export async function compartilharBackup(db: Banco, agora = new Date()): Promise<void> {
   const copia = await montarCopia(db, agora);
-  const arquivo = new File(Paths.cache, `banca-em-dia-backup-${dataLocal(agora)}.json`);
-  arquivo.create({ overwrite: true });
-  arquivo.write(JSON.stringify(copia));
-  await Sharing.shareAsync(arquivo.uri, {
-    mimeType: 'application/json',
-    dialogTitle: 'Guardar backup',
-  });
+  const nome = `banca-em-dia-backup-${dataLocal(agora)}.json`;
+  const arquivo = await criarArquivo(nome, JSON.stringify(copia));
+  await compartilhar(arquivo, 'application/json', 'Guardar backup');
 }
 
 /** `null` se a pessoa desistiu de escolher. */
 export async function escolherBackup(): Promise<Copia | 'invalida' | 'mais-nova' | null> {
   // Aceita qualquer tipo: o WhatsApp e o Drive nem sempre dizem que o arquivo é JSON.
-  const { assets } = await DocumentPicker.getDocumentAsync({ type: '*/*' });
+  // Sem copiar: a cópia iria para uma pasta que o Expo Go não deixa o app ler.
+  const { assets } = await DocumentPicker.getDocumentAsync({
+    type: '*/*',
+    copyToCacheDirectory: false,
+  });
   if (!assets) {
     return null;
   }
-  // É uma cópia na área temporária do app; o arquivo da pessoa não é mexido.
-  const arquivo = new File(assets[0].uri);
-  try {
-    return arquivo.size > TAMANHO_MAXIMO ? 'invalida' : lerCopia(await arquivo.text());
-  } finally {
-    arquivo.delete();
-  }
+  // Este é o arquivo da própria pessoa: só leia, nunca apague nem altere.
+  const [{ uri, size = 0 }] = assets;
+  return size > TAMANHO_MAXIMO ? 'invalida' : lerCopia(await new File(uri).text());
 }
