@@ -88,7 +88,7 @@ export default function TelaVender() {
 
           <View style={styles.botoes}>
             {ordemDasFormas.map((forma) => {
-              const { nome, cor, Icone } = formas[forma];
+              const { nome, cor, fundo, Icone } = formas[forma];
               return (
                 <Pressable
                   key={forma}
@@ -97,10 +97,10 @@ export default function TelaVender() {
                   onPress={() => router.navigate({ pathname: '/valor', params: { forma } })}
                   style={({ pressed }) => [
                     styles.botaoForma,
-                    { backgroundColor: cor, flexBasis: duasColunas ? '45%' : '100%' },
+                    { backgroundColor: fundo, flexBasis: duasColunas ? '45%' : '100%' },
                     pressed && styles.apertado,
                   ]}>
-                  <Icone color={cores.superficie} size={28} />
+                  <Icone color={cor} size={28} />
                   <Text style={styles.textoForma}>{nome}</Text>
                 </Pressable>
               );
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
     gap: 8,
     borderRadius: cantos.botao,
   },
-  textoForma: { fontFamily: fontes.extraForte, fontSize: 20, color: cores.superficie },
+  textoForma: { fontFamily: fontes.extraForte, fontSize: 20, color: cores.texto },
   topoUltimas: {
     flexDirection: 'row',
     alignItems: 'center',

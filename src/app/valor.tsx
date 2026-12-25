@@ -110,10 +110,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: cantos.botao,
-    backgroundColor: cores.destaque,
+    backgroundColor: cores.primaria,
   },
   salvarDesligado: { backgroundColor: cores.borda },
-  textoSalvar: { fontFamily: fontes.extraForte, fontSize: 20, color: cores.texto },
+  textoSalvar: { fontFamily: fontes.extraForte, fontSize: 20, color: cores.superficie },
   textoDesligado: { color: cores.textoSuave },
   apertado: { opacity: 0.7 },
 });

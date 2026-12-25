@@ -60,6 +60,6 @@ const styles = StyleSheet.create({
     color: cores.superficie,
   },
   botao: { minHeight: alturas.botao, justifyContent: 'center', paddingHorizontal: 12 },
-  textoBotao: { fontFamily: fontes.extraForte, fontSize: tamanhos.texto, color: cores.destaque },
+  textoBotao: { fontFamily: fontes.extraForte, fontSize: tamanhos.texto, color: cores.menta },
   apertado: { opacity: 0.6 },
 });
