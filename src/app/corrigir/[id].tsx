@@ -18,7 +18,7 @@ import { formas, ordemDasFormas } from '@/ui/formas';
 import { Teclado } from '@/ui/teclado';
 import { alturas, cantos, cores, fontes, tamanhos } from '@/ui/tema';
 import { Topo } from '@/ui/topo';
-import { dataFalada, dataLocal } from '@/utils/datas';
+import { dataFalada, dataLocal, horaFalada } from '@/utils/datas';
 import { digitar, formatarDigitado, formatarReais, lerReais } from '@/utils/dinheiro';
 
 export default function TelaCorrigir() {
@@ -67,7 +67,7 @@ const verHistorico = (venda: Venda) =>
 function QualVenda({ venda }: { venda: Venda }) {
   return (
     <Text style={styles.texto}>
-      Venda de {dataFalada(venda.data, dataLocal(new Date()))}, às {venda.hora}
+      Venda de {dataFalada(venda.data, dataLocal(new Date()))}, {horaFalada(venda.hora)}
     </Text>
   );
 }
@@ -116,7 +116,7 @@ function Correcao({ venda, temHistorico }: { venda: Venda; temHistorico: boolean
   function confirmarApagar() {
     Alert.alert(
       'Apagar esta venda?',
-      `${formatarReais(venda.valorCent)} ${formas[venda.forma].comPreposicao}, às ${venda.hora}. Ela sai dos totais, mas continua no histórico.`,
+      `${formatarReais(venda.valorCent)} ${formas[venda.forma].comPreposicao}, ${horaFalada(venda.hora)}. Ela sai dos totais, mas continua no histórico.`,
       [
         { text: 'Não apagar', style: 'cancel' },
         {

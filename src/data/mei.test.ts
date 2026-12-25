@@ -9,11 +9,10 @@ beforeEach(async () => {
   await prepararBanco(db);
 });
 
-it('começa desligado, como comércio e sem valores', async () => {
+it('começa desligado e sem valores', async () => {
   expect(await dadosDoMei(db, '2026-12-25')).toEqual({
     ligado: false,
     dataAbertura: null,
-    atividade: 'comercio',
     valores: null,
   });
 });
@@ -27,11 +26,11 @@ it('abertura no ano que vem já mostra os valores daquele ano', async () => {
   });
 });
 
-it('o DAS segue a atividade e o limite segue o mês de abertura', async () => {
+it('o limite segue o mês de abertura, e o DAS é sempre o de comércio', async () => {
   await gravarConfig(db, 'data_abertura', '2027-07-15');
   await gravarConfig(db, 'atividade', 'ambos');
   expect((await dadosDoMei(db, '2027-08-01')).valores).toMatchObject({
-    dasCent: 9415,
+    dasCent: 8915,
     limiteCent: 5500000,
   });
 });

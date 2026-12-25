@@ -1,5 +1,7 @@
 import { dataHoraLocal } from '@/utils/datas';
+import { contarDias } from '@/utils/periodos';
 
+import { lerConfig } from './config';
 import type { Banco } from './db';
 
 const APP = 'banca-em-dia';
@@ -170,4 +172,20 @@ export async function restaurarCopia(db: Banco, copia: Copia): Promise<number> {
     );
   });
   return vendas.length;
+}
+
+const DIAS_SEM_COPIA = 7;
+
+/** Só avisa se há vendas novas desde a última cópia: quem não vendeu não tem o que guardar. */
+export async function precisaDeCopia(db: Banco, hoje: string): Promise<boolean> {
+  const { ultimo_backup } = await lerConfig(db);
+  const linha = await db.getFirstAsync<{ primeira: string | null }>(
+    'SELECT MIN(criado_em) AS primeira FROM venda WHERE criado_em > ?',
+    [ultimo_backup ?? ''],
+  );
+  if (!linha?.primeira) {
+    return false;
+  }
+  const desde = ultimo_backup ?? linha.primeira;
+  return contarDias(desde.slice(0, 10), hoje) > DIAS_SEM_COPIA;
 }

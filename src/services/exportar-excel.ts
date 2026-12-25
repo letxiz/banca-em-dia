@@ -17,7 +17,10 @@ const dia = (data: string): Celula => ({
   v: contarDias('1899-12-30', data) - 1,
   z: 'dd/mm/yyyy',
 });
-const hora = (texto: string): Celula => {
+const hora = (texto: string | null): Celula | string => {
+  if (texto === null) {
+    return '';
+  }
   const [horas, minutos] = texto.split(':').map(Number);
   return { t: 'n', v: (horas * 60 + minutos) / 1440, z: 'hh:mm' };
 };

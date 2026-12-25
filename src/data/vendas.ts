@@ -9,7 +9,8 @@ export type Forma = 'dinheiro' | 'pix' | 'debito' | 'credito';
 export type Venda = {
   id: string;
   data: string; // 'YYYY-MM-DD'
-  hora: string; // 'HH:MM'
+  /** 'HH:MM', ou `null` se foi anotada em outro dia: a hora certa não é conhecida. */
+  hora: string | null;
   valorCent: number;
   forma: Forma;
   apagada: boolean;
@@ -29,16 +30,17 @@ type LinhaVenda = {
   valor_cent: number;
   forma: Forma;
   apagada: number;
+  criado_em: string;
   editada_em: string | null;
 };
 
-const COLUNAS = 'id, data, hora, valor_cent, forma, apagada, editada_em';
+const COLUNAS = 'id, data, hora, valor_cent, forma, apagada, criado_em, editada_em';
 
 function paraVenda(linha: LinhaVenda): Venda {
   return {
     id: linha.id,
     data: linha.data,
-    hora: linha.hora,
+    hora: linha.criado_em.startsWith(linha.data) ? linha.hora : null,
     valorCent: linha.valor_cent,
     forma: linha.forma,
     apagada: linha.apagada === 1,
@@ -53,16 +55,22 @@ function conferirValor(valorCent: number): void {
   }
 }
 
+/** Sem `data`, a venda é de agora. Com uma data que já passou, é uma venda esquecida. */
 export async function salvarVenda(
   db: Banco,
-  { valorCent, forma }: { valorCent: number; forma: Forma },
+  { valorCent, forma, data }: { valorCent: number; forma: Forma; data?: string },
   agora = new Date(),
 ): Promise<Venda> {
   conferirValor(valorCent);
+  const hoje = dataLocal(agora);
+  const dia = data ?? hoje;
+  if (dia > hoje) {
+    throw new Error('A venda não pode ser de um dia que ainda não chegou');
+  }
   const venda: Venda = {
     id: randomUUID(),
-    data: dataLocal(agora),
-    hora: horaLocal(agora),
+    data: dia,
+    hora: dia === hoje ? horaLocal(agora) : null,
     valorCent,
     forma,
     apagada: false,
@@ -70,7 +78,7 @@ export async function salvarVenda(
   };
   await db.runAsync(
     'INSERT INTO venda (id, data, hora, valor_cent, forma, criado_em) VALUES (?, ?, ?, ?, ?, ?)',
-    [venda.id, venda.data, venda.hora, valorCent, forma, dataHoraLocal(agora)],
+    [venda.id, dia, horaLocal(agora), valorCent, forma, dataHoraLocal(agora)],
   );
   return venda;
 }
@@ -88,7 +96,7 @@ export async function vendasEntre(db: Banco, inicio: string, fim: string): Promi
   const linhas = await db.getAllAsync<LinhaVenda>(
     `SELECT ${COLUNAS} FROM venda
      WHERE apagada = 0 AND data BETWEEN ? AND ?
-     ORDER BY data DESC, hora DESC, rowid DESC`,
+     ORDER BY data DESC, criado_em DESC, rowid DESC`,
     [inicio, fim],
   );
   return linhas.map(paraVenda);

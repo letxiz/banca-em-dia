@@ -132,11 +132,13 @@ function QuandoVende({ vendas }: { vendas: readonly Venda[] }) {
   const dia = melhorDia(vendas);
   return (
     <Cartao titulo="Quando você mais vende">
-      {horario && dia ? (
+      {dia ? (
         <>
           {/* São duas contas separadas: o melhor horário não é só daquele dia da semana. */}
           <Melhor rotulo="Melhor dia" valor={DIAS[dia.diaSemana]} />
-          <Melhor rotulo="Melhor horário" valor={`${horario.hora}h às ${horario.hora + 1}h`} />
+          {horario && (
+            <Melhor rotulo="Melhor horário" valor={`${horario.hora}h às ${horario.hora + 1}h`} />
+          )}
           <Text style={styles.texto}>Nas últimas 4 semanas</Text>
           <Botao texto="Ver detalhes" onPress={() => router.navigate('/detalhes')} />
         </>

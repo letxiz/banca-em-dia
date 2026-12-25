@@ -56,3 +56,13 @@ it('soma por hora e por dia da semana', () => {
   expect(somaPorHora(vendas).slice(5, 9)).toEqual([0, 100, 500, 0]);
   expect(somaPorDiaDaSemana(vendas)).toEqual([100, 0, 0, 0, 0, 0, 500]);
 });
+
+it('venda sem hora conhecida conta no melhor dia, mas não no melhor horário', () => {
+  const vendas = [
+    { data: '2027-01-04', hora: null, valorCent: 9000 },
+    { data: '2027-01-05', hora: '08:10', valorCent: 1000 },
+  ];
+  expect(melhorHorario(vendas)).toEqual({ hora: 8, totalCent: 1000 });
+  expect(melhorDia(vendas)).toEqual({ diaSemana: 1, totalCent: 9000 });
+  expect(melhorHorario([vendas[0]])).toBeNull();
+});

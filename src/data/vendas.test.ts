@@ -153,3 +153,22 @@ describe('histórico', () => {
     expect(await listarHistorico(db)).toHaveLength(1);
   });
 });
+
+describe('venda esquecida, anotada em outro dia', () => {
+  const anotar = (data: string) => salvarVenda(db, { valorCent: 5000, forma: 'pix', data }, as(9));
+
+  it('entra no dia certo, sem hora, e continua assim depois de corrigida', async () => {
+    const salva = await anotar('2027-01-03');
+    expect(salva).toMatchObject({ data: '2027-01-03', hora: null });
+    expect(await buscarVenda(db, salva.id)).toEqual(salva);
+    expect((await totaisEntre(db, '2027-01-03', '2027-01-03')).totalCent).toBe(5000);
+    expect((await totaisEntre(db, DIA, DIA)).quantidade).toBe(0);
+    await corrigirVenda(db, salva.id, { valorCent: 6000, forma: 'pix' }, as(10));
+    const [alteracao] = await listarHistorico(db);
+    expect(alteracao).toMatchObject({ antes: { hora: null }, depois: { hora: null } });
+  });
+
+  it('não aceita um dia que ainda não chegou', async () => {
+    await expect(anotar('2027-01-05')).rejects.toThrow();
+  });
+});

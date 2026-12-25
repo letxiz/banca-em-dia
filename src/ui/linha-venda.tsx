@@ -2,6 +2,7 @@ import { Pencil } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { Venda } from '@/data/vendas';
+import { horaFalada } from '@/utils/datas';
 import { formatarReais } from '@/utils/dinheiro';
 
 import { formas } from './formas';
@@ -24,13 +25,15 @@ export function LinhaVenda({ venda, destacada = false, onCorrigir }: Props) {
       <View style={styles.textos}>
         <Text style={styles.valor}>{valor}</Text>
         <Text style={styles.detalhe}>
-          {nome} às {venda.hora}
+          {nome}
+          {venda.hora === null ? ', ' : ' '}
+          {horaFalada(venda.hora)}
         </Text>
         {venda.corrigida && <Selo tipo="editada" />}
       </View>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Corrigir venda de ${valor} das ${venda.hora}`}
+        accessibilityLabel={`Corrigir venda de ${valor}, ${horaFalada(venda.hora)}`}
         onPress={onCorrigir}
         style={({ pressed }) => [styles.lapis, pressed && styles.apertado]}>
         <Pencil color={cores.primaria} size={22} />

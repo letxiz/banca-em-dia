@@ -61,13 +61,13 @@ O desenvolvimento segue quatro princípios:
 | Módulo | Descrição | Situação |
 |---|---|---|
 | Vendas | Registro em dinheiro, Pix, débito e crédito, com opção de desfazer | Concluído |
-| Vendas | Consulta das vendas por dia | Concluído |
+| Vendas | Consulta das vendas por dia, com registro de vendas esquecidas | Concluído |
 | Correções | Edição de valor e forma de pagamento, e exclusão lógica | Concluído |
 | Histórico | Registro imutável de correções e exclusões | Concluído |
 | Painel | Faturamento semanal e mensal, com comparação entre períodos | Concluído |
 | Painel | Análise de vendas por horário, dia da semana e forma de pagamento | Concluído |
 | Configurações | Dados do MEI, valor do DAS e ativação do acompanhamento do limite anual | Concluído |
-| Dados | Backup e restauração em arquivo | Concluído |
+| Dados | Backup e restauração em arquivo, com aviso semanal | Concluído |
 | Exportação | Relatórios em Excel e PDF por período | Concluído |
 
 ## Tecnologias

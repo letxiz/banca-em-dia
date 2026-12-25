@@ -1,13 +1,12 @@
 import { limiteDoAno } from '@/domain/mei';
 
-import { lerConfig, type Atividade } from './config';
+import { lerConfig } from './config';
 import type { Banco } from './db';
 import { regraDoAno } from './regras';
 
 export type DadosDoMei = {
   ligado: boolean;
   dataAbertura: string | null;
-  atividade: Atividade;
   /** Do ano atual ou, se a abertura ainda vai acontecer, do ano dela. */
   valores: {
     ano: number;
@@ -18,9 +17,10 @@ export type DadosDoMei = {
   } | null;
 };
 
+/** O DAS é sempre o de comércio: o app é para quem vende na feira. */
 export async function dadosDoMei(db: Banco, hoje: string): Promise<DadosDoMei> {
-  const { modo_mei, data_abertura, atividade = 'comercio' } = await lerConfig(db);
-  const dados = { ligado: modo_mei === '1', dataAbertura: data_abertura ?? null, atividade };
+  const { modo_mei, data_abertura } = await lerConfig(db);
+  const dados = { ligado: modo_mei === '1', dataAbertura: data_abertura ?? null };
   if (!data_abertura) {
     return { ...dados, valores: null };
   }
@@ -31,7 +31,7 @@ export async function dadosDoMei(db: Banco, hoje: string): Promise<DadosDoMei> {
     valores: regra && {
       ano,
       anoDaRegra: regra.ano,
-      dasCent: regra.dasCent[atividade],
+      dasCent: regra.dasCent.comercio,
       limiteCent: limiteDoAno(ano, data_abertura, regra.limiteAnualCent),
     },
   };

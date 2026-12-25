@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Botao } from '@/ui/botao';
+import { BotoesDeForma } from '@/ui/botoes-de-forma';
 import { LinhaVenda } from '@/ui/linha-venda';
 import { alturas, cantos, cores, fontes, tamanhos } from '@/ui/tema';
 import { Topo } from '@/ui/topo';
@@ -14,11 +16,17 @@ import { formatarReais } from '@/utils/dinheiro';
 export default function TelaVendasDoDia() {
   const { data } = useLocalSearchParams<{ data?: string }>();
   const [dia, setDia] = useState(() => data ?? dataLocal(new Date()));
+  const [anotando, setAnotando] = useState(false);
   const { dados, falhou } = useVendasDoDia(dia);
   const hoje = dados?.hoje ?? dataLocal(new Date());
   // Enquanto o dia novo carrega, não mostra os números do anterior.
   const doDia = dados?.dia === dia ? dados : null;
   const quantidade = doDia?.totais.quantidade ?? 0;
+
+  function mudarDia(dias: number) {
+    setDia(somarDias(dia, dias));
+    setAnotando(false);
+  }
 
   return (
     <SafeAreaView style={styles.tela}>
@@ -28,29 +36,46 @@ export default function TelaVendasDoDia() {
         keyExtractor={(venda) => venda.id}
         contentContainerStyle={styles.lista}
         ListHeaderComponent={
-          <View style={styles.resumo}>
-            <View style={styles.textosDoDia} accessible accessibilityLiveRegion="polite">
-              <Text style={styles.nomeDoDia}>
-                {dia === hoje ? 'Hoje, ' : ''}
-                {dia === hoje ? dataPorExtenso(dia).toLowerCase() : dataPorExtenso(dia)}
-                {dia.slice(0, 4) !== hoje.slice(0, 4) && ` de ${dia.slice(0, 4)}`}
-              </Text>
-              <Text style={styles.total} numberOfLines={1} adjustsFontSizeToFit>
-                {doDia ? formatarReais(doDia.totais.totalCent) : ' '}
-              </Text>
-              <Text style={styles.quantidade}>
-                {doDia ? `${quantidade} ${quantidade === 1 ? 'venda' : 'vendas'}` : ' '}
-              </Text>
+          <View style={styles.cabecalho}>
+            <View style={styles.resumo}>
+              <View style={styles.textosDoDia} accessible accessibilityLiveRegion="polite">
+                <Text style={styles.nomeDoDia}>
+                  {dia === hoje ? 'Hoje, ' : ''}
+                  {dia === hoje ? dataPorExtenso(dia).toLowerCase() : dataPorExtenso(dia)}
+                  {dia.slice(0, 4) !== hoje.slice(0, 4) && ` de ${dia.slice(0, 4)}`}
+                </Text>
+                <Text style={styles.total} numberOfLines={1} adjustsFontSizeToFit>
+                  {doDia ? formatarReais(doDia.totais.totalCent) : ' '}
+                </Text>
+                <Text style={styles.quantidade}>
+                  {doDia ? `${quantidade} ${quantidade === 1 ? 'venda' : 'vendas'}` : ' '}
+                </Text>
+              </View>
+              {/* Longe do botão de voltar e com nome, para um não ser confundido com o outro. */}
+              <View style={styles.dias}>
+                <BotaoDia sentido="anterior" onPress={() => mudarDia(-1)} />
+                <BotaoDia
+                  sentido="seguinte"
+                  desligado={dia >= hoje}
+                  onPress={() => mudarDia(1)}
+                />
+              </View>
             </View>
-            {/* Longe do botão de voltar e com nome, para um não ser confundido com o outro. */}
-            <View style={styles.dias}>
-              <BotaoDia sentido="anterior" onPress={() => setDia(somarDias(dia, -1))} />
-              <BotaoDia
-                sentido="seguinte"
-                desligado={dia >= hoje}
-                onPress={() => setDia(somarDias(dia, 1))}
-              />
-            </View>
+            {/* As vendas de hoje são anotadas na tela Vender. */}
+            {dia < hoje &&
+              (anotando ? (
+                <>
+                  <Text style={styles.pergunta}>Como a pessoa pagou?</Text>
+                  <BotoesDeForma
+                    aoEscolher={(forma) => {
+                      setAnotando(false);
+                      router.navigate({ pathname: '/valor', params: { forma, data: dia } });
+                    }}
+                  />
+                </>
+              ) : (
+                <Botao texto="Anotar venda neste dia" onPress={() => setAnotando(true)} />
+              ))}
           </View>
         }
         ListEmptyComponent={
@@ -126,6 +151,8 @@ const styles = StyleSheet.create({
   botaoDesligado: { backgroundColor: cores.borda },
   textoBotao: { fontFamily: fontes.forte, fontSize: tamanhos.texto },
   lista: { padding: 16, gap: 12 },
+  cabecalho: { gap: 12 },
+  pergunta: { fontFamily: fontes.forte, fontSize: tamanhos.textoGrande, color: cores.texto },
   resumo: {
     gap: 12,
     padding: 16,

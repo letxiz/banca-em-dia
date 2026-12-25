@@ -2,7 +2,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
 import { Alert, StyleSheet, Switch, Text, View } from 'react-native';
 
-import { gravarConfig, type Atividade, type Config } from '@/data/config';
+import { gravarConfig, type Config } from '@/data/config';
 import type { DadosDoMei } from '@/data/mei';
 import { lerDataDeAbertura } from '@/domain/mei';
 import { dataCompleta } from '@/utils/datas';
@@ -10,14 +10,7 @@ import { formatarReais } from '@/utils/dinheiro';
 
 import { CampoData } from './campo-data';
 import { Cartao } from './cartao';
-import { Opcoes } from './opcoes';
 import { alturas, cores, fontes, tamanhos } from './tema';
-
-const ATIVIDADES: readonly { valor: Atividade; nome: string }[] = [
-  { valor: 'comercio', nome: 'Vendo produtos' },
-  { valor: 'servicos', nome: 'Presto serviços' },
-  { valor: 'ambos', nome: 'Os dois' },
-];
 
 type Props = { mei: DadosDoMei; hoje: string; aoMudar: () => void };
 
@@ -47,7 +40,7 @@ export function CartaoMei({ mei, hoje, aoMudar }: Props) {
           thumbColor={cores.superficie}
         />
       </View>
-      {mei.ligado && (
+      {mei.ligado ? (
         <>
           <DataDeAbertura
             // Quando a data salva muda, o campo recomeça com ela.
@@ -56,14 +49,12 @@ export function CartaoMei({ mei, hoje, aoMudar }: Props) {
             hoje={hoje}
             aoSalvar={(data) => gravar('data_abertura', data)}
           />
-          <Text style={styles.rotulo}>O que você faz</Text>
-          <Opcoes
-            opcoes={ATIVIDADES}
-            escolhida={mei.atividade}
-            aoEscolher={(atividade) => gravar('atividade', atividade)}
-          />
           <Valores mei={mei} hoje={hoje} />
         </>
+      ) : (
+        <Text style={styles.suave}>
+          O MEI só pode vender até um certo valor por ano. O app soma tudo e avisa antes de passar.
+        </Text>
       )}
     </Cartao>
   );
@@ -97,7 +88,7 @@ function DataDeAbertura({ data, hoje, aoSalvar }: PropsData) {
 
 function Valores({ mei: { valores, dataAbertura }, hoje }: { mei: DadosDoMei; hoje: string }) {
   if (!valores || !dataAbertura) {
-    return <Text style={styles.suave}>Coloque a data para ver o seu limite.</Text>;
+    return <Text style={styles.suave}>Coloque a data para ver o limite.</Text>;
   }
   const { ano, anoDaRegra, dasCent, limiteCent } = valores;
   return (
@@ -110,7 +101,7 @@ function Valores({ mei: { valores, dataAbertura }, hoje }: { mei: DadosDoMei; ho
       )}
       {dataAbertura > hoje && (
         <Text style={styles.suave}>
-          O limite aparece no Painel a partir de {dataCompleta(dataAbertura)}.
+          As vendas começam a contar no limite em {dataCompleta(dataAbertura)}.
         </Text>
       )}
     </View>
@@ -129,7 +120,6 @@ function Valor({ rotulo, valor }: { rotulo: string; valor: string }) {
 const styles = StyleSheet.create({
   linha: { minHeight: alturas.botao, flexDirection: 'row', alignItems: 'center', gap: 12 },
   texto: { flex: 1, fontFamily: fontes.media, fontSize: tamanhos.texto, color: cores.texto },
-  rotulo: { marginTop: 4, fontFamily: fontes.media, fontSize: tamanhos.texto, color: cores.texto },
   suave: { fontFamily: fontes.normal, fontSize: tamanhos.texto, color: cores.textoSuave },
   valores: { gap: 4, marginTop: 4 },
   valor: {
