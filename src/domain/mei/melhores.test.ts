@@ -1,4 +1,4 @@
-import { melhorDia, melhorHorario } from './melhores';
+import { melhorDia, melhorHorario, somaPorDiaDaSemana, somaPorHora } from './melhores';
 
 const venda = (data: string, hora: string, valorCent: number) => ({ data, hora, valorCent });
 
@@ -45,4 +45,14 @@ describe('melhorDia', () => {
   it('sem vendas, não há melhor dia', () => {
     expect(melhorDia([])).toBeNull();
   });
+});
+
+it('soma por hora e por dia da semana', () => {
+  const vendas = [
+    venda('2027-01-03', '06:59', 100), // domingo
+    venda('2027-01-09', '07:00', 200), // sábado
+    venda('2027-01-09', '07:59', 300),
+  ];
+  expect(somaPorHora(vendas).slice(5, 9)).toEqual([0, 100, 500, 0]);
+  expect(somaPorDiaDaSemana(vendas)).toEqual([100, 0, 0, 0, 0, 0, 500]);
 });
