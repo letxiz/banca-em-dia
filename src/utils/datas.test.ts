@@ -1,4 +1,13 @@
-import { dataHoraLocal, dataLocal, dataPorExtenso, diaDaSemana, horaLocal } from './datas';
+import {
+  dataCurta,
+  dataFalada,
+  dataHoraLocal,
+  dataLocal,
+  dataPorExtenso,
+  diaDaSemana,
+  horaLocal,
+  somarDias,
+} from './datas';
 
 describe('datas no fuso do aparelho', () => {
   it('venda às 21:30 fica no mesmo dia', () => {
@@ -25,5 +34,22 @@ describe('datas no fuso do aparelho', () => {
   it('escreve a data por extenso', () => {
     expect(dataPorExtenso('2027-01-04')).toBe('Segunda, 4 de janeiro');
     expect(dataPorExtenso('2026-12-26')).toBe('Sábado, 26 de dezembro');
+  });
+});
+
+describe('andar entre os dias', () => {
+  it.each([
+    ['2027-01-01', -1, '2026-12-31'],
+    ['2028-02-28', 1, '2028-02-29'],
+    ['2027-02-28', 1, '2027-03-01'],
+  ])('%s com %i dia vira %s', (data, dias, esperado) => {
+    expect(somarDias(data, dias)).toBe(esperado);
+  });
+
+  it('fala hoje, ontem ou a data', () => {
+    expect(dataFalada('2027-01-01', '2027-01-01')).toBe('hoje, 01/01');
+    expect(dataFalada('2026-12-31', '2027-01-01')).toBe('ontem, 31/12/2026');
+    expect(dataFalada('2027-01-01', '2027-01-04')).toBe('01/01');
+    expect(dataCurta('2026-12-16', '2026-12-24')).toBe('16/12');
   });
 });

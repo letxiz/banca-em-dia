@@ -1,7 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { ArrowLeft } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -10,6 +9,7 @@ import { salvarVenda, type Forma } from '@/data/vendas';
 import { ehForma, formas } from '@/ui/formas';
 import { Teclado } from '@/ui/teclado';
 import { alturas, cantos, cores, fontes, tamanhos } from '@/ui/tema';
+import { Topo } from '@/ui/topo';
 import { useVendaRecente } from '@/ui/venda-recente';
 import { digitar, formatarDigitado, lerReais } from '@/utils/dinheiro';
 
@@ -47,18 +47,7 @@ function ValorDaVenda({ forma }: { forma: Forma }) {
 
   return (
     <SafeAreaView style={styles.tela}>
-      <View style={styles.topo}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Voltar"
-          onPress={() => router.dismissTo('/')}
-          style={({ pressed }) => [styles.voltar, pressed && styles.apertado]}>
-          <ArrowLeft color={cores.primaria} size={26} />
-        </Pressable>
-        <Text style={styles.titulo} accessibilityRole="header">
-          Venda {formas[forma].comPreposicao}
-        </Text>
-      </View>
+      <Topo titulo={`Venda ${formas[forma].comPreposicao}`} />
 
       {/* Rola em telas baixas; nas altas, o valor ocupa o espaço que sobra. */}
       <ScrollView contentContainerStyle={styles.conteudo}>
@@ -96,27 +85,6 @@ function ValorDaVenda({ forma }: { forma: Forma }) {
 
 const styles = StyleSheet.create({
   tela: { flex: 1, backgroundColor: cores.fundo },
-  topo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-  },
-  voltar: {
-    width: alturas.botao,
-    height: alturas.botao,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: cantos.botao,
-    backgroundColor: cores.menta,
-  },
-  titulo: {
-    flex: 1,
-    fontFamily: fontes.extraForte,
-    fontSize: tamanhos.titulo,
-    color: cores.texto,
-  },
   conteudo: { flexGrow: 1, paddingHorizontal: 16 },
   areaValor: {
     flexGrow: 1,

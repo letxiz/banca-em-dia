@@ -37,3 +37,23 @@ export function dataPorExtenso(data: string): string {
   const [, mes, dia] = data.split('-').map(Number);
   return `${DIAS[diaDaSemana(data)]}, ${dia} de ${MESES[mes - 1]}`;
 }
+
+/** Soma (ou tira, se negativo) dias de uma data 'YYYY-MM-DD'. */
+export function somarDias(data: string, dias: number): string {
+  const [ano, mes, dia] = data.split('-').map(Number);
+  return dataLocal(new Date(ano, mes - 1, dia + dias, 12));
+}
+
+/** '2026-12-16' → "16/12", ou "16/12/2026" se não for do ano de hoje. */
+export function dataCurta(data: string, hoje: string): string {
+  const [ano, mes, dia] = data.split('-');
+  return ano === hoje.slice(0, 4) ? `${dia}/${mes}` : `${dia}/${mes}/${ano}`;
+}
+
+/** "hoje, 16/12", "ontem, 15/12" ou só "14/12" */
+export function dataFalada(data: string, hoje: string): string {
+  const curta = dataCurta(data, hoje);
+  if (data === hoje) return `hoje, ${curta}`;
+  if (data === somarDias(hoje, -1)) return `ontem, ${curta}`;
+  return curta;
+}

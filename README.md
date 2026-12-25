@@ -79,10 +79,10 @@ A partir desses registros, o aplicativo consolida o faturamento por dia, semana 
  
 | Área | Funcionalidade |
 |---|---|
-| Vendas | Registro por forma de pagamento (dinheiro, Pix, cartão), com hora automática |
+| Vendas | Registro por forma de pagamento (dinheiro, Pix, débito, crédito), com hora automática |
 | Vendas | Desfazer imediato após salvar |
 | Vendas | Lista de vendas por dia, com navegação entre datas |
-| Correções | Edição de valor, forma de pagamento e horário |
+| Correções | Edição de valor e forma de pagamento |
 | Correções | Exclusão lógica e histórico de alterações imutável |
 | Painel | Total do período, número de vendas, ticket médio e comparação com o período anterior |
 | Painel | Melhor horário e melhor dia da semana |
@@ -253,7 +253,8 @@ Valores de referência para o ano-calendário de **2027**:
 | `text` | `#1F2A22` | Texto principal |
 | `cash` | `#8A6D1F` | Dinheiro |
 | `pix` | `#2B6CB0` | Pix |
-| `card` | `#7A5AA6` | Cartão |
+| `debit` | `#7A5AA6` | Débito |
+| `credit` | `#A3466B` | Crédito |
  
 - Tipografia: **Nunito**, com texto base a partir de 18 px.
 - Áreas de toque de no mínimo 48 px.
