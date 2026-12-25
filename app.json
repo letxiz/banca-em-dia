@@ -24,7 +24,7 @@
         {
           "backgroundColor": "#F5FAF6",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 140
+          "imageWidth": 192
         }
       ],
       "expo-sqlite",

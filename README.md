@@ -182,7 +182,7 @@ As regras de negócio ficam isoladas em `src/domain`, sem dependência de interf
 - [x] Exportação em Excel e PDF
 - [x] Tela de boas-vindas
 - [x] Testes de simulação de uso
-- [ ] Geração e instalação do APK
+- [x] Geração do APK
 - [ ] Teste de uso real durante uma semana de feira
 - [ ] Limite do MEI previsto para 2028
 - [ ] Lembrete de vencimento do DAS
