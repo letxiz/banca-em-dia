@@ -60,7 +60,7 @@ export type LimiteDoMei = {
 /** `null` quando não há o que mostrar: modo MEI desligado, sem data de abertura ou antes dela. */
 export async function limiteDoMei(db: Banco, hoje: string): Promise<LimiteDoMei | null> {
   const { modo_mei, data_abertura } = await lerConfig(db);
-  if (modo_mei !== '1' || !data_abertura) {
+  if (modo_mei !== '1' || !data_abertura || data_abertura > hoje) {
     return null;
   }
   const ano = Number(hoje.slice(0, 4));
@@ -69,7 +69,10 @@ export async function limiteDoMei(db: Banco, hoje: string): Promise<LimiteDoMei 
   if (!regra || limiteCent === 0) {
     return null;
   }
-  const { totalCent: faturadoCent } = await totaisEntre(db, `${ano}-01-01`, hoje);
+  // O que foi vendido antes de abrir o MEI não entra na conta dele.
+  const janeiro = `${ano}-01-01`;
+  const inicio = data_abertura > janeiro ? data_abertura : janeiro;
+  const { totalCent: faturadoCent } = await totaisEntre(db, inicio, hoje);
   return {
     limiteCent,
     faturadoCent,

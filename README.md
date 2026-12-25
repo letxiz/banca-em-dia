@@ -66,8 +66,8 @@ O desenvolvimento segue quatro princípios:
 | Histórico | Registro imutável de correções e exclusões | Concluído |
 | Painel | Faturamento semanal e mensal, com comparação entre períodos | Concluído |
 | Painel | Análise de vendas por horário, dia da semana e forma de pagamento | Concluído |
-| Configurações | Dados do MEI, valor do DAS e ativação do acompanhamento do limite anual | Planejado |
-| Dados | Backup e restauração em arquivo | Planejado |
+| Configurações | Dados do MEI, valor do DAS e ativação do acompanhamento do limite anual | Concluído |
+| Dados | Backup e restauração em arquivo | Concluído |
 | Exportação | Relatórios em Excel e PDF por período | Planejado |
 
 ## Tecnologias
@@ -93,8 +93,8 @@ O desenvolvimento segue quatro princípios:
 ### Execução
 
 ```bash
-git clone https://github.com/letxiz/feira-app.git
-cd feira-app
+git clone https://github.com/letxiz/banca-em-dia.git
+cd banca-em-dia
 pnpm install
 pnpm start
 ```
@@ -119,6 +119,7 @@ src/
 ├── app/            # Rotas e telas (Expo Router)
 ├── domain/mei/     # Regras de negócio do MEI
 ├── data/           # Conexão, migrações e repositórios
+├── services/       # Backup em arquivo
 ├── ui/             # Componentes e tokens de design
 └── utils/          # Valores monetários, datas e períodos
 ```
@@ -154,7 +155,7 @@ As regras de negócio ficam isoladas em `src/domain`, sem dependência de interf
 - [x] Registro de vendas e banco de dados
 - [x] Correções e histórico de alterações
 - [x] Painel de faturamento
-- [ ] Configurações do MEI, backup e restauração
+- [x] Configurações do MEI, backup e restauração
 - [ ] Exportação em Excel e PDF
 - [ ] Tela de boas-vindas
 - [ ] Validação em campo durante uma semana de feira
@@ -163,7 +164,7 @@ As regras de negócio ficam isoladas em `src/domain`, sem dependência de interf
 
 ## Privacidade
 
-O aplicativo não exige cadastro, não coleta dados pessoais e não envia informações a servidores. As vendas ficam armazenadas apenas no dispositivo.
+O aplicativo não exige cadastro, não coleta dados pessoais e não envia informações a servidores. As vendas ficam armazenadas apenas no dispositivo e só saem dele quando a usuária gera um backup.
 
 ## Aviso legal
 
