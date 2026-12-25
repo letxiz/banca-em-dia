@@ -2,7 +2,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { migracoes } from './migrations';
 
-export const NOME_BANCO = 'feira.db';
+export const NOME_BANCO = 'feira-vendas.db';
 
 /** Só o que os repositórios usam, para que os testes possam rodar com o SQLite do Node. */
 export type Banco = Pick<

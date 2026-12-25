@@ -10,7 +10,8 @@ export const cores = {
   trilho: '#EEF3EF', // fundo das barras
   dinheiro: '#8A6D1F',
   pix: '#2B6CB0',
-  cartao: '#7A5AA6',
+  debito: '#7A5AA6',
+  credito: '#A3466B',
   atencao: '#C98A0B',
   alerta: '#B83A2E',
   corrigidaFundo: '#FFF3D1',

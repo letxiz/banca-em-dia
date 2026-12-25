@@ -11,6 +11,7 @@ import { useEffect } from 'react';
 
 import { NOME_BANCO, prepararBanco } from '@/data/db';
 import { cores } from '@/ui/tema';
+import { VendaRecenteProvider } from '@/ui/venda-recente';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -29,7 +30,9 @@ export default function LayoutRaiz() {
 
   return (
     <SQLiteProvider databaseName={NOME_BANCO} onInit={prepararBanco}>
-      <Telas />
+      <VendaRecenteProvider>
+        <Telas />
+      </VendaRecenteProvider>
     </SQLiteProvider>
   );
 }
