@@ -44,8 +44,18 @@ describe('ultimasSemanas', () => {
     expect([totais.totalCent, mediaCent]).toEqual([2501, 1251]);
   });
 
-  it('sem vendas, a média é zero', async () => {
-    expect((await ultimasSemanas(db, '2026-12-24')).mediaCent).toBe(0);
+  it('o total de um dia anotado depois entra na soma, mas não na média', async () => {
+    const segunda = new Date(2026, 11, 21, 5, 0);
+    await salvarVenda(db, { valorCent: 80000, forma: 'dinheiro', data: '2026-12-20' }, segunda);
+    expect((await ultimasSemanas(db, '2026-12-24')).mediaCent).toBeNull();
+    await vender('2026-12-22', 1000);
+    await vender('2026-12-23', 3000);
+    const { totais, mediaCent } = await ultimasSemanas(db, '2026-12-24');
+    expect([totais.totalCent, mediaCent]).toEqual([84000, 2000]);
+  });
+
+  it('sem vendas, não há média', async () => {
+    expect((await ultimasSemanas(db, '2026-12-24')).mediaCent).toBeNull();
   });
 });
 
