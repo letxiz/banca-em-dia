@@ -5,9 +5,11 @@ import { Nunito_800ExtraBold } from '@expo-google-fonts/nunito/800ExtraBold';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { NOME_BANCO, prepararBanco } from '@/data/db';
 import { cores } from '@/ui/tema';
 
 SplashScreen.preventAutoHideAsync();
@@ -19,18 +21,24 @@ export default function LayoutRaiz() {
     Nunito_700Bold,
     Nunito_800ExtraBold,
   });
+
   // Se a fonte falhar, o app abre mesmo assim, com a letra do aparelho.
-  const pronto = carregou || erro !== null;
-
-  useEffect(() => {
-    if (pronto) {
-      SplashScreen.hide();
-    }
-  }, [pronto]);
-
-  if (!pronto) {
+  if (!carregou && erro === null) {
     return null;
   }
+
+  return (
+    <SQLiteProvider databaseName={NOME_BANCO} onInit={prepararBanco}>
+      <Telas />
+    </SQLiteProvider>
+  );
+}
+
+// Só aparece com o banco pronto, então é aqui que a tela de abertura sai.
+function Telas() {
+  useEffect(() => {
+    SplashScreen.hide();
+  }, []);
 
   return (
     <>
