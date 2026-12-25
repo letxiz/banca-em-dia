@@ -14,7 +14,7 @@ export function LogoBanca({ tamanho }: { tamanho: number }) {
       <Circle cx={36} cy={61} r={6} fill={cores.alerta} />
       <Circle cx={50} cy={61} r={6} fill={cores.atencao} />
       <Circle cx={64} cy={61} r={6} fill={cores.primaria} />
-      <Rect x={14} y={64} width={72} height={18} rx={3} fill={cores.destaque} />
+      <Rect x={14} y={64} width={72} height={18} rx={3} fill={cores.amarelo} />
       {LISTRAS.map((listra) => (
         <Path
           key={listra}

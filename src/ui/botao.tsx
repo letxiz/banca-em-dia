@@ -5,7 +5,7 @@ import { alturas, cantos, cores, fontes, tamanhos } from './tema';
 type Props = {
   texto: string;
   onPress: () => void;
-  tipo?: 'normal' | 'perigo' | 'destaque';
+  tipo?: 'normal' | 'perigo' | 'principal';
 };
 
 /** Os de salvar são maiores e ficam no rodapé das telas. */
@@ -17,14 +17,14 @@ export function Botao({ texto, onPress, tipo = 'normal' }: Props) {
       style={({ pressed }) => [
         styles.botao,
         tipo === 'perigo' && styles.perigo,
-        tipo === 'destaque' && styles.destaque,
+        tipo === 'principal' && styles.principal,
         pressed && styles.apertado,
       ]}>
       <Text
         style={[
           styles.texto,
           tipo === 'perigo' && styles.textoPerigo,
-          tipo === 'destaque' && styles.textoDestaque,
+          tipo === 'principal' && styles.textoPrincipal,
         ]}>
         {texto}
       </Text>
@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
     backgroundColor: cores.menta,
   },
   perigo: { backgroundColor: cores.apagadaFundo },
-  destaque: { backgroundColor: cores.destaque },
+  principal: { backgroundColor: cores.primaria },
   texto: {
     textAlign: 'center',
     fontFamily: fontes.forte,
@@ -51,6 +51,6 @@ const styles = StyleSheet.create({
     color: cores.primaria,
   },
   textoPerigo: { color: cores.apagadaTexto },
-  textoDestaque: { color: cores.texto },
+  textoPrincipal: { color: cores.superficie },
   apertado: { opacity: 0.7 },
 });

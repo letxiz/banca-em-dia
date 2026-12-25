@@ -156,7 +156,7 @@ function Correcao({ venda, temHistorico }: { venda: Venda; temHistorico: boolean
         </Text>
         <View style={styles.formas} accessibilityRole="radiogroup">
           {ordemDasFormas.map((opcao) => {
-            const { nome, cor, Icone } = formas[opcao];
+            const { nome, cor, fundo, Icone } = formas[opcao];
             const escolhida = opcao === forma;
             return (
               <Pressable
@@ -166,8 +166,8 @@ function Correcao({ venda, temHistorico }: { venda: Venda; temHistorico: boolean
                 onPress={() => setForma(opcao)}
                 style={[
                   styles.forma,
-                  { borderColor: escolhida ? cor : cores.borda },
-                  escolhida && { backgroundColor: cor },
+                  { backgroundColor: fundo, borderColor: fundo },
+                  escolhida && { backgroundColor: cor, borderColor: cor },
                 ]}>
                 <Icone color={escolhida ? cores.superficie : cor} size={24} />
                 <Text style={[styles.textoForma, escolhida && styles.textoFormaEscolhida]}>
@@ -264,7 +264,6 @@ const styles = StyleSheet.create({
     gap: 8,
     borderRadius: cantos.botao,
     borderWidth: 2,
-    backgroundColor: cores.superficie,
   },
   textoForma: {
     flexShrink: 1,
@@ -279,10 +278,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: cantos.botao,
-    backgroundColor: cores.destaque,
+    backgroundColor: cores.primaria,
   },
   salvarDesligado: { backgroundColor: cores.borda },
-  textoSalvar: { fontFamily: fontes.extraForte, fontSize: 20, color: cores.texto },
+  textoSalvar: { fontFamily: fontes.extraForte, fontSize: 20, color: cores.superficie },
   textoDesligado: { color: cores.textoSuave },
   apertado: { opacity: 0.7 },
 });

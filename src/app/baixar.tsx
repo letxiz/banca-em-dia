@@ -159,10 +159,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: cantos.botao,
-    backgroundColor: cores.destaque,
+    backgroundColor: cores.primaria,
   },
   desligado: { backgroundColor: cores.borda },
-  textoBaixar: { fontFamily: fontes.extraForte, fontSize: 20, color: cores.texto },
+  textoBaixar: { fontFamily: fontes.extraForte, fontSize: 20, color: cores.superficie },
   textoDesligado: { color: cores.textoSuave },
   apertado: { opacity: 0.7 },
 });
