@@ -10,6 +10,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { NOME_BANCO, prepararBanco } from '@/data/db';
+import { PrimeiraVezProvider } from '@/ui/primeira-vez';
 import { cores } from '@/ui/tema';
 import { VendaRecenteProvider } from '@/ui/venda-recente';
 
@@ -30,9 +31,11 @@ export default function LayoutRaiz() {
 
   return (
     <SQLiteProvider databaseName={NOME_BANCO} onInit={prepararBanco}>
-      <VendaRecenteProvider>
-        <Telas />
-      </VendaRecenteProvider>
+      <PrimeiraVezProvider>
+        <VendaRecenteProvider>
+          <Telas />
+        </VendaRecenteProvider>
+      </PrimeiraVezProvider>
     </SQLiteProvider>
   );
 }

@@ -158,7 +158,7 @@ As regras de negócio ficam isoladas em `src/domain`, sem dependência de interf
 - [x] Painel de faturamento
 - [x] Configurações do MEI, backup e restauração
 - [x] Exportação em Excel e PDF
-- [ ] Tela de boas-vindas
+- [x] Tela de boas-vindas
 - [ ] Validação em campo durante uma semana de feira
 - [ ] Lembrete do DAS e relatório anual
 - [ ] Atualização remota das regras do MEI e feed de novidades

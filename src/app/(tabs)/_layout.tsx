@@ -1,8 +1,9 @@
-import { Tabs } from 'expo-router';
+import { Redirect, Tabs } from 'expo-router';
 import { ChartColumn, Menu, Store } from 'lucide-react-native';
 import { useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { usePrimeiraVez } from '@/ui/primeira-vez';
 import { cores, fontes } from '@/ui/tema';
 
 const TAMANHO_NOME = 14;
@@ -13,8 +14,13 @@ const ALTURA_SEM_NOME = 44;
 export default function LayoutAbas() {
   const { fontScale } = useWindowDimensions();
   const { bottom } = useSafeAreaInsets();
+  const { primeiraVez } = usePrimeiraVez();
   // A altura padrão (49) é fixa e corta o nome da aba quando a letra é maior.
   const alturaBarra = ALTURA_SEM_NOME + Math.ceil(ALTURA_LINHA_NOME * fontScale) + bottom;
+
+  if (primeiraVez) {
+    return <Redirect href="/boas-vindas" />;
+  }
 
   return (
     <Tabs
