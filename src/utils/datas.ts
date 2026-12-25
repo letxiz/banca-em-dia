@@ -57,3 +57,26 @@ export function dataFalada(data: string, hoje: string): string {
   if (data === somarDias(hoje, -1)) return `ontem, ${curta}`;
   return curta;
 }
+
+/** '2027-01-04' → "04/01/2027" */
+export function dataCompleta(data: string): string {
+  return data.split('-').reverse().join('/');
+}
+
+/** Põe as barras enquanto a pessoa digita: '0401' → '04/01'. */
+export function formatarDataDigitada(texto: string): string {
+  const numeros = texto.replace(/\D/g, '').slice(0, 8);
+  return [numeros.slice(0, 2), numeros.slice(2, 4), numeros.slice(4)].filter(Boolean).join('/');
+}
+
+/** '04/01/2027' → '2027-01-04'. Devolve `null` se estiver incompleta ou não existir. */
+export function lerDataDigitada(texto: string): string | null {
+  const partes = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(texto);
+  if (!partes) {
+    return null;
+  }
+  const [, dia, mes, ano] = partes;
+  const data = `${ano}-${mes}-${dia}`;
+  // O JavaScript aceita 31/02 e vira março: se mudou, a data não existe.
+  return dataLocal(new Date(Number(ano), Number(mes) - 1, Number(dia), 12)) === data ? data : null;
+}

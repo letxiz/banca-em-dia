@@ -5,10 +5,10 @@ import { alturas, cantos, cores, fontes, tamanhos } from './tema';
 type Props = {
   texto: string;
   onPress: () => void;
-  tipo?: 'normal' | 'perigo';
+  tipo?: 'normal' | 'perigo' | 'destaque';
 };
 
-/** Botão secundário. Os de salvar são amarelos e ficam no rodapé das telas. */
+/** Os de salvar são maiores e ficam no rodapé das telas. */
 export function Botao({ texto, onPress, tipo = 'normal' }: Props) {
   return (
     <Pressable
@@ -17,9 +17,17 @@ export function Botao({ texto, onPress, tipo = 'normal' }: Props) {
       style={({ pressed }) => [
         styles.botao,
         tipo === 'perigo' && styles.perigo,
+        tipo === 'destaque' && styles.destaque,
         pressed && styles.apertado,
       ]}>
-      <Text style={[styles.texto, tipo === 'perigo' && styles.textoPerigo]}>{texto}</Text>
+      <Text
+        style={[
+          styles.texto,
+          tipo === 'perigo' && styles.textoPerigo,
+          tipo === 'destaque' && styles.textoDestaque,
+        ]}>
+        {texto}
+      </Text>
     </Pressable>
   );
 }
@@ -35,6 +43,7 @@ const styles = StyleSheet.create({
     backgroundColor: cores.menta,
   },
   perigo: { backgroundColor: cores.apagadaFundo },
+  destaque: { backgroundColor: cores.destaque },
   texto: {
     textAlign: 'center',
     fontFamily: fontes.forte,
@@ -42,5 +51,6 @@ const styles = StyleSheet.create({
     color: cores.primaria,
   },
   textoPerigo: { color: cores.apagadaTexto },
+  textoDestaque: { color: cores.texto },
   apertado: { opacity: 0.7 },
 });

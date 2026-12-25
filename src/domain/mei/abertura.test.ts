@@ -1,4 +1,6 @@
-import { formatarDataDigitada, lerDataDeAbertura } from './abertura';
+import { formatarDataDigitada } from '@/utils/datas';
+
+import { lerDataDeAbertura } from './abertura';
 
 it('põe as barras enquanto digita, sem atrapalhar quem apaga', () => {
   expect(formatarDataDigitada('04')).toBe('04');

@@ -68,7 +68,7 @@ O desenvolvimento segue quatro princípios:
 | Painel | Análise de vendas por horário, dia da semana e forma de pagamento | Concluído |
 | Configurações | Dados do MEI, valor do DAS e ativação do acompanhamento do limite anual | Concluído |
 | Dados | Backup e restauração em arquivo | Concluído |
-| Exportação | Relatórios em Excel e PDF por período | Planejado |
+| Exportação | Relatórios em Excel e PDF por período | Concluído |
 
 ## Tecnologias
 
@@ -78,6 +78,7 @@ O desenvolvimento segue quatro princípios:
 | Linguagem | [TypeScript](https://www.typescriptlang.org/) em modo `strict` |
 | Navegação | Expo Router |
 | Persistência | SQLite (`expo-sqlite`), com SQL puro e migrações versionadas |
+| Exportação | SheetJS (Excel) e `expo-print` (PDF) |
 | Testes | Jest (`jest-expo`) |
 | Integração contínua | GitHub Actions |
 | Gerenciador de pacotes | pnpm |
@@ -119,7 +120,7 @@ src/
 ├── app/            # Rotas e telas (Expo Router)
 ├── domain/mei/     # Regras de negócio do MEI
 ├── data/           # Conexão, migrações e repositórios
-├── services/       # Backup em arquivo
+├── services/       # Backup e exportação de arquivos
 ├── ui/             # Componentes e tokens de design
 └── utils/          # Valores monetários, datas e períodos
 ```
@@ -156,7 +157,7 @@ As regras de negócio ficam isoladas em `src/domain`, sem dependência de interf
 - [x] Correções e histórico de alterações
 - [x] Painel de faturamento
 - [x] Configurações do MEI, backup e restauração
-- [ ] Exportação em Excel e PDF
+- [x] Exportação em Excel e PDF
 - [ ] Tela de boas-vindas
 - [ ] Validação em campo durante uma semana de feira
 - [ ] Lembrete do DAS e relatório anual
@@ -164,7 +165,7 @@ As regras de negócio ficam isoladas em `src/domain`, sem dependência de interf
 
 ## Privacidade
 
-O aplicativo não exige cadastro, não coleta dados pessoais e não envia informações a servidores. As vendas ficam armazenadas apenas no dispositivo e só saem dele quando a usuária gera um backup.
+O aplicativo não exige cadastro, não coleta dados pessoais e não envia informações a servidores. As vendas ficam armazenadas apenas no dispositivo e só saem dele quando a usuária gera um backup ou exporta um arquivo.
 
 ## Aviso legal
 
