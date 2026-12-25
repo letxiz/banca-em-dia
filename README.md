@@ -61,9 +61,9 @@ O desenvolvimento segue quatro princípios:
 
 <div align="center">
 
-| Boas-vindas | Vender | Valor da venda | Painel | Detalhes |
+| Boas-vindas | Vender | Valor da venda | Vendas do dia | Painel |
 |:---:|:---:|:---:|:---:|:---:|
-| <img src="docs/telas/boas-vindas.png" width="135" alt="Tela Boas-vindas"> | <img src="docs/telas/vender.png" width="135" alt="Tela Vender"> | <img src="docs/telas/valor.png" width="135" alt="Tela Valor da venda"> | <img src="docs/telas/painel.png" width="135" alt="Tela Painel"> | <img src="docs/telas/detalhes.png" width="135" alt="Tela Detalhes"> |
+| <img src="docs/telas/boas-vindas.png" width="135" alt="Tela Boas-vindas"> | <img src="docs/telas/vender.png" width="135" alt="Tela Vender"> | <img src="docs/telas/valor.png" width="135" alt="Tela Valor da venda"> | <img src="docs/telas/vendas.png" width="135" alt="Tela Vendas do dia"> | <img src="docs/telas/painel.png" width="135" alt="Tela Painel"> |
 
 <sub>Vendas fictícias, usadas apenas para demonstração.</sub>
 
