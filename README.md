@@ -33,6 +33,7 @@ O **Banca em Dia** é um aplicativo Android que substitui o caderno de papel usa
 ## Sumário
 
 - [Contexto](#contexto)
+- [Telas](#telas)
 - [Funcionalidades](#funcionalidades)
 - [Tecnologias](#tecnologias)
 - [Instalação e execução](#instalação-e-execução)
@@ -56,19 +57,31 @@ O desenvolvimento segue quatro princípios:
 - **Integridade:** toda alteração é registrada em um histórico imutável.
 - **Privacidade:** os dados permanecem no dispositivo da usuária.
 
+## Telas
+
+<div align="center">
+
+| Boas-vindas | Vender | Valor da venda | Painel | Detalhes |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/telas/boas-vindas.png" width="135" alt="Tela Boas-vindas"> | <img src="docs/telas/vender.png" width="135" alt="Tela Vender"> | <img src="docs/telas/valor.png" width="135" alt="Tela Valor da venda"> | <img src="docs/telas/painel.png" width="135" alt="Tela Painel"> | <img src="docs/telas/detalhes.png" width="135" alt="Tela Detalhes"> |
+
+<sub>Vendas fictícias, usadas apenas para demonstração.</sub>
+
+</div>
+
 ## Funcionalidades
 
-| Módulo | Descrição | Situação |
-|---|---|---|
-| Vendas | Registro em dinheiro, Pix, débito e crédito, com opção de desfazer | Concluído |
-| Vendas | Consulta das vendas por dia, com registro de vendas esquecidas | Concluído |
-| Correções | Edição de valor e forma de pagamento, e exclusão lógica | Concluído |
-| Histórico | Registro imutável de correções e exclusões | Concluído |
-| Painel | Faturamento semanal e mensal, com comparação entre períodos | Concluído |
-| Painel | Análise de vendas por horário, dia da semana e forma de pagamento | Concluído |
-| Configurações | Dados do MEI, valor do DAS e ativação do acompanhamento do limite anual | Concluído |
-| Dados | Backup e restauração em arquivo, com aviso semanal | Concluído |
-| Exportação | Relatórios em Excel e PDF por período | Concluído |
+| Módulo | Descrição |
+|---|---|
+| Vendas | Registro em dinheiro, Pix, débito e crédito, com opção de desfazer |
+| Vendas | Consulta das vendas por dia, com registro de vendas esquecidas |
+| Correções | Edição de valor e forma de pagamento, e exclusão lógica |
+| Histórico | Registro imutável de correções e exclusões |
+| Painel | Faturamento semanal e mensal, com comparação entre períodos |
+| Painel | Análise de vendas por horário, dia da semana e forma de pagamento |
+| Configurações | Dados do MEI, valor do DAS e ativação do acompanhamento do limite anual |
+| Dados | Backup e restauração em arquivo, com aviso semanal |
+| Exportação | Relatórios em Excel e PDF por período |
 
 ## Tecnologias
 
@@ -79,7 +92,7 @@ O desenvolvimento segue quatro princípios:
 | Navegação | Expo Router |
 | Persistência | SQLite (`expo-sqlite`), com SQL puro e migrações versionadas |
 | Exportação | SheetJS (Excel) e `expo-print` (PDF) |
-| Testes | Jest (`jest-expo`) |
+| Testes | Jest (`jest-expo`) e React Native Testing Library |
 | Integração contínua | GitHub Actions |
 | Gerenciador de pacotes | pnpm |
 
@@ -111,6 +124,16 @@ Leia o QR Code exibido no terminal com o Expo Go. O computador e o dispositivo d
 | `pnpm lint` | Executa a análise estática do código |
 | `pnpm typecheck` | Verifica os tipos do TypeScript |
 
+### Geração do APK
+
+```bash
+pnpm dlx eas-cli build --platform android --profile preview
+```
+
+O perfil `preview`, definido em `eas.json`, gera um APK para instalação direta no dispositivo. É necessária uma conta no [Expo](https://expo.dev/).
+
+### Integração contínua
+
 Os testes, a análise estática e a verificação de tipos também são executados pelo GitHub Actions a cada pull request.
 
 ## Arquitetura
@@ -121,6 +144,7 @@ src/
 ├── domain/mei/     # Regras de negócio do MEI
 ├── data/           # Conexão, migrações e repositórios
 ├── services/       # Backup e exportação de arquivos
+├── testes/         # Simulação de uso do aplicativo completo
 ├── ui/             # Componentes e tokens de design
 └── utils/          # Valores monetários, datas e períodos
 ```
@@ -143,13 +167,11 @@ As regras de negócio ficam isoladas em `src/domain`, sem dependência de interf
 |---|---:|---:|
 | Limite anual de receita bruta | R$ 81.000,00 | R$ 110.000,00 |
 | Limite mensal proporcional no ano de abertura | R$ 6.750,00 | R$ 9.166,67 |
-| DAS: comércio ou indústria | R$ 82,05 | R$ 89,15 |
-| DAS: serviços | R$ 86,05 | R$ 93,15 |
-| DAS: comércio e serviços | R$ 87,05 | R$ 94,15 |
+| DAS mensal (comércio) | R$ 82,05 | R$ 89,15 |
 
 - No ano de abertura, o limite é proporcional aos meses de atividade, e a fração de mês conta como mês inteiro.
 - O limite de 2027 foi estabelecido pela Lei Complementar nº 238/2026.
-- O valor definitivo do DAS é o da guia emitida no PGMEI.
+- O DAS de 2027 é uma estimativa, baseada no salário mínimo de R$ 1.743,00, ainda pendente de decreto. O valor definitivo é o da guia emitida no PGMEI.
 
 ## Roadmap
 
@@ -159,9 +181,12 @@ As regras de negócio ficam isoladas em `src/domain`, sem dependência de interf
 - [x] Configurações do MEI, backup e restauração
 - [x] Exportação em Excel e PDF
 - [x] Tela de boas-vindas
-- [ ] Validação em campo durante uma semana de feira
-- [ ] Lembrete do DAS e relatório anual
-- [ ] Atualização remota das regras do MEI e feed de novidades
+- [x] Testes de simulação de uso
+- [ ] Geração e instalação do APK
+- [ ] Teste de uso real durante uma semana de feira
+- [ ] Limite do MEI previsto para 2028
+- [ ] Lembrete de vencimento do DAS
+- [ ] Relatório anual de faturamento
 
 ## Privacidade
 
@@ -173,6 +198,6 @@ Este aplicativo é uma ferramenta de organização e não substitui a orientaç�
 
 ## Licença
 
-© 2026 letxiz. Todos os direitos reservados.
+© 2026 Letícia Alves dos Santos. Todos os direitos reservados.
 
 O código deste repositório não pode ser copiado, modificado ou distribuído sem autorização. As partes provenientes do modelo inicial do Expo seguem a licença MIT, disponível em [LICENSE-expo-template](LICENSE-expo-template).

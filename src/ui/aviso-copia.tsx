@@ -16,9 +16,9 @@ export function AvisoCopia() {
   return (
     <View style={styles.aviso}>
       <Text style={styles.texto}>
-        Faz tempo que você não guarda uma cópia. Se o celular quebrar, as vendas se perdem.
+        Faz tempo que você não faz o backup. Se o celular quebrar, as vendas se perdem.
       </Text>
-      <Botao texto="Guardar cópia" onPress={() => router.navigate('/mais')} />
+      <Botao texto="Fazer backup" onPress={() => router.navigate('/mais')} />
     </View>
   );
 }
