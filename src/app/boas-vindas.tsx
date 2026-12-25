@@ -93,3 +93,4 @@ const styles = StyleSheet.create({
   textoComecar: { fontFamily: fontes.extraForte, fontSize: 20, color: cores.superficie },
   apertado: { opacity: 0.7 },
 });
+ 
