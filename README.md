@@ -1,303 +1,176 @@
 <div align="center">
- 
-# Feira
- 
-**Controle de vendas offline para feirantes e microempreendedores individuais (MEI).**
- 
-<img src="https://img.shields.io/badge/React_Native-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React Native">
-<img src="https://img.shields.io/badge/Expo-000020?style=for-the-badge&logo=expo&logoColor=white" alt="Expo">
-<img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript">
-<img src="https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite">
-<img src="https://img.shields.io/badge/Android-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android">
-<img src="https://img.shields.io/badge/pnpm-F69220?style=for-the-badge&logo=pnpm&logoColor=white" alt="pnpm">
-<img src="https://img.shields.io/badge/Jest-C21325?style=for-the-badge&logo=jest&logoColor=white" alt="Jest">
- 
-<sub>Status: em desenvolvimento · Arquitetura offline-first</sub>
- 
+
+# Banca em Dia
+
+**Controle de vendas offline para feirantes e microempreendedores individuais (MEI)**
+
+<p>
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg" width="40" height="40" alt="React Native" title="React Native">
+  &nbsp;&nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.simpleicons.org/expo/white"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/expo/expo-original.svg" width="40" height="40" alt="Expo" title="Expo"></picture>
+  &nbsp;&nbsp;
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg" width="40" height="40" alt="TypeScript" title="TypeScript">
+  &nbsp;&nbsp;
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/sqlite/sqlite-original.svg" width="40" height="40" alt="SQLite" title="SQLite">
+  &nbsp;&nbsp;
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/android/android-original.svg" width="40" height="40" alt="Android" title="Android">
+  &nbsp;&nbsp;
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/jest/jest-plain.svg" width="40" height="40" alt="Jest" title="Jest">
+  &nbsp;&nbsp;
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/pnpm/pnpm-original.svg" width="40" height="40" alt="pnpm" title="pnpm">
+  &nbsp;&nbsp;
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/githubactions/githubactions-original.svg" width="40" height="40" alt="GitHub Actions" title="GitHub Actions">
+</p>
+
+<sub>Em desenvolvimento</sub>
+
 </div>
- 
+
 ---
- 
-## Contexto
- 
-O Feira nasceu de uma necessidade real. Minha mãe é feirante, vende produtos por peso, com preços que mudam ao longo do dia, e recebe em dinheiro, Pix e cartão. Até hoje, o controle das vendas era feito em papel, de memória ou conferindo o extrato e a maquininha separadamente. Ninguém sabia ao certo quanto tinha sido vendido no mês.
- 
-Isso ganhou peso quando ela decidiu se formalizar como **Microempreendedora Individual (MEI)**. O MEI tem um limite anual de faturamento, calculado sobre a **receita bruta**: tudo o que entra, sem descontar custos. Vendas em dinheiro, que não deixam registro em nenhum banco, também contam. Sem um controle confiável, é fácil ultrapassar o limite sem perceber, ou chegar à declaração anual sem saber o que informar.
- 
-Os aplicativos existentes não atendiam a esse cenário. Ou exigiam internet, que nem sempre funciona bem na feira; ou pediam cadastro e configurações complexas; ou traziam informação demais para quem não tem familiaridade com tecnologia.
- 
-O Feira foi desenhado a partir dessa rotina:
- 
-- **Registrar uma venda precisa ser mais rápido do que anotar no papel**, mesmo no horário de pico.
-- **O app precisa funcionar sem internet**, porque a venda não espera o sinal voltar.
-- **Erros acontecem**, então corrigir uma venda deve ser fácil, mas sem apagar o que existia antes. O histórico garante que a usuária e a família tenham segurança sobre os números.
-- **Os dados precisam sair do celular** em planilha ou PDF, para servir de apoio na declaração anual e não depender de um único aparelho.
- 
-O objetivo é que qualquer feirante consiga usar o app sem explicação, e que a formalização como MEI seja um passo de crescimento, não uma fonte de preocupação.
- 
----
- 
+
+O **Banca em Dia** é um aplicativo Android que substitui o caderno de papel usado em bancas de feira. Cada venda é registrada em até três toques, com data e hora automáticas, e todas as funções operam sem conexão com a internet. A partir desses registros, o aplicativo consolida o faturamento e acompanha o limite anual do MEI.
+
 ## Sumário
- 
+
 - [Contexto](#contexto)
-- [Visão geral](#visão-geral)
 - [Funcionalidades](#funcionalidades)
-- [Stack técnica](#stack-técnica)
-- [Primeiros passos](#primeiros-passos)
-- [Scripts](#scripts)
-- [Estrutura do projeto](#estrutura-do-projeto)
-- [Arquitetura e dados](#arquitetura-e-dados)
+- [Tecnologias](#tecnologias)
+- [Instalação e execução](#instalação-e-execução)
+- [Arquitetura](#arquitetura)
 - [Regras de negócio do MEI](#regras-de-negócio-do-mei)
-- [Design](#design)
 - [Roadmap](#roadmap)
-- [Contribuição](#contribuição)
 - [Privacidade](#privacidade)
 - [Aviso legal](#aviso-legal)
 - [Licença](#licença)
- 
----
- 
-## Visão geral
- 
-O **Feira** substitui o caderno de papel usado em bancas de feira por um aplicativo simples, pensado para pessoas com pouca familiaridade com tecnologia. Cada venda é registrada em até três toques, com data e hora gravadas automaticamente, e o app funciona integralmente sem conexão com a internet.
- 
-A partir desses registros, o aplicativo consolida o faturamento por dia, semana e mês, identifica os horários e dias de maior movimento, acompanha o limite anual de faturamento do MEI e exporta os dados em Excel ou PDF.
- 
-**Princípios do projeto**
- 
-- **Offline-first:** todas as funções essenciais operam sem internet.
+
+## Contexto
+
+O projeto nasceu de uma necessidade real. Minha mãe é feirante, vende produtos por peso, com preços que mudam ao longo do dia, e recebe em dinheiro, Pix e cartão. O controle das vendas era feito em papel, de memória ou conferindo o extrato e a maquininha separadamente, sem uma visão confiável do total vendido no mês.
+
+Esse controle se tornou essencial quando ela decidiu se formalizar como **Microempreendedora Individual (MEI)**. O regime tem um limite anual calculado sobre a **receita bruta**, que inclui as vendas em dinheiro, sem registro em nenhum banco. Por isso, resolvi criar um aplicativo simples, feito para a rotina dela.
+
+O desenvolvimento segue quatro princípios:
+
+- **Offline-first:** nenhuma função essencial depende de internet.
 - **Simplicidade:** linguagem direta, botões grandes e no máximo três toques por venda.
-- **Integridade:** nenhuma venda é apagada de forma definitiva; toda alteração é registrada em histórico imutável.
-- **Privacidade:** os dados permanecem no dispositivo e só saem dele por ação explícita da usuária.
-- **Poucas dependências:** preferência por módulos oficiais do Expo e APIs nativas da plataforma.
- 
----
- 
+- **Integridade:** toda alteração é registrada em um histórico imutável.
+- **Privacidade:** os dados permanecem no dispositivo da usuária.
+
 ## Funcionalidades
- 
-### Versão 1 (em desenvolvimento)
- 
-| Área | Funcionalidade |
-|---|---|
-| Vendas | Registro por forma de pagamento (dinheiro, Pix, débito, crédito), com hora automática |
-| Vendas | Desfazer imediato após salvar |
-| Vendas | Lista de vendas por dia, com navegação entre datas |
-| Correções | Edição de valor e forma de pagamento |
-| Correções | Exclusão lógica e histórico de alterações imutável |
-| Painel | Total do período, número de vendas, ticket médio e comparação com o período anterior |
-| Painel | Melhor horário e melhor dia da semana |
-| Painel | Acompanhamento do limite anual do MEI, com limite proporcional no ano de abertura |
-| Exportação | Arquivos em Excel e PDF por semana, mês ou período, com histórico opcional |
-| Dados | Backup e restauração em arquivo |
-| Configurações | Data de abertura, atividade, valor do DAS e limite anual |
- 
-### Próximas versões
- 
-- Lembrete local do vencimento do DAS
-- Relatório anual para a DASN-SIMEI
-- Atualização remota das regras do MEI, com confirmação da usuária
-- Feed de novidades com cache offline e notificações push
- 
----
- 
-## Stack técnica
- 
+
+| Módulo | Descrição | Situação |
+|---|---|---|
+| Vendas | Registro em dinheiro, Pix, débito e crédito, com opção de desfazer | Concluído |
+| Vendas | Consulta das vendas por dia | Concluído |
+| Correções | Edição de valor e forma de pagamento, e exclusão lógica | Concluído |
+| Histórico | Registro imutável de correções e exclusões | Concluído |
+| Painel | Faturamento semanal e mensal, com comparação entre períodos | Concluído |
+| Painel | Análise de vendas por horário, dia da semana e forma de pagamento | Concluído |
+| Configurações | Dados do MEI, valor do DAS e ativação do acompanhamento do limite anual | Planejado |
+| Dados | Backup e restauração em arquivo | Planejado |
+| Exportação | Relatórios em Excel e PDF por período | Planejado |
+
+## Tecnologias
+
 | Camada | Tecnologia |
 |---|---|
-| Framework | [React Native](https://reactnative.dev/) com [Expo](https://expo.dev/) |
-| Linguagem | TypeScript (modo `strict`) |
+| Aplicação | [React Native](https://reactnative.dev/) e [Expo](https://expo.dev/) |
+| Linguagem | [TypeScript](https://www.typescriptlang.org/) em modo `strict` |
 | Navegação | Expo Router |
-| Persistência | `expo-sqlite`, com SQL puro e migrações versionadas |
-| Notificações | `expo-notifications` |
-| Arquivos | `expo-file-system`, `expo-sharing`, `expo-document-picker` |
-| Exportação PDF | `expo-print` |
-| Feedback tátil | `expo-haptics` |
-| Testes | `jest-expo` |
-| Build e distribuição | EAS Build |
+| Persistência | SQLite (`expo-sqlite`), com SQL puro e migrações versionadas |
+| Testes | Jest (`jest-expo`) |
+| Integração contínua | GitHub Actions |
 | Gerenciador de pacotes | pnpm |
- 
----
- 
-## Primeiros passos
- 
+
+## Instalação e execução
+
 ### Pré-requisitos
- 
-- [Node.js](https://nodejs.org/) na versão LTS
-- [pnpm](https://pnpm.io/)
-- [Git](https://git-scm.com/)
-- Aplicativo **Expo Go** em um dispositivo Android, para testes
-- Opcional: [Android Studio](https://developer.android.com/studio), para uso de emulador
- 
-### Instalação
- 
+
+- [Node.js](https://nodejs.org/) 24
+- [pnpm](https://pnpm.io/) 12
+- [Expo Go](https://expo.dev/go) em um dispositivo Android
+
+### Execução
+
 ```bash
-git clone https://github.com/SEU-USUARIO/feira-app.git
+git clone https://github.com/letxiz/feira-app.git
 cd feira-app
 pnpm install
+pnpm start
 ```
- 
-### Execução em desenvolvimento
- 
-```bash
-pnpm expo start
-```
- 
-Leia o QR Code exibido no terminal com o Expo Go. O computador e o dispositivo precisam estar na mesma rede.
- 
-### Build para Android
- 
-```bash
-pnpm dlx eas-cli build --platform android --profile preview
-```
- 
-O perfil `preview`, definido em `eas.json`, gera um APK (`"buildType": "apk"`) para instalação direta no dispositivo.
- 
----
- 
-## Scripts
- 
+
+Leia o QR Code exibido no terminal com o Expo Go. O computador e o dispositivo devem estar na mesma rede.
+
+### Scripts
+
 | Comando | Descrição |
 |---|---|
-| `pnpm expo start` | Inicia o servidor de desenvolvimento |
-| `pnpm test` | Executa a suíte de testes |
-| `pnpm lint` | Executa a análise estática |
-| `pnpm typecheck` | Verifica os tipos com o compilador do TypeScript |
- 
----
- 
-## Estrutura do projeto
- 
+| `pnpm start` | Inicia o servidor de desenvolvimento |
+| `pnpm test` | Executa os testes automatizados |
+| `pnpm lint` | Executa a análise estática do código |
+| `pnpm typecheck` | Verifica os tipos do TypeScript |
+
+Os testes, a análise estática e a verificação de tipos também são executados pelo GitHub Actions a cada pull request.
+
+## Arquitetura
+
 ```
-feira-app/
-├── app/                      # Rotas e telas (Expo Router)
-│   ├── _layout.tsx
-│   ├── index.tsx             # Registro de vendas
-│   ├── valor.tsx             # Entrada de valor
-│   ├── vendas.tsx            # Vendas do dia
-│   ├── corrigir/[id].tsx     # Correção de venda
-│   ├── painel.tsx
-│   ├── detalhes.tsx
-│   ├── mais.tsx
-│   ├── baixar.tsx            # Exportação
-│   └── historico.tsx         # Histórico de alterações
-├── src/
-│   ├── domain/mei/           # Regras de negócio puras, com testes
-│   ├── data/                 # Conexão SQLite, migrações e repositórios
-│   ├── services/             # Backup, exportação e notificações
-│   ├── ui/                   # Componentes e tokens de design
-│   └── utils/                # Moeda em centavos e datas locais
-├── assets/
-├── app.json
-└── eas.json
+src/
+├── app/            # Rotas e telas (Expo Router)
+├── domain/mei/     # Regras de negócio do MEI
+├── data/           # Conexão, migrações e repositórios
+├── ui/             # Componentes e tokens de design
+└── utils/          # Valores monetários, datas e períodos
 ```
- 
+
 As regras de negócio ficam isoladas em `src/domain`, sem dependência de interface ou persistência, o que permite testá-las de forma independente.
- 
----
- 
-## Arquitetura e dados
- 
-### Persistência
- 
-- Banco **SQLite local**, com migrações controladas por `PRAGMA user_version`.
-- Valores monetários armazenados em **centavos**, como inteiros.
-- Datas registradas no **fuso horário do dispositivo** (`YYYY-MM-DD`), sem conversão para UTC.
- 
-### Integridade e auditoria
- 
-- Vendas **não são excluídas fisicamente**: recebem a marcação `apagada` e deixam de compor os totais.
-- Toda edição gera um registro em `venda_historico` com o estado anterior e o posterior.
-- O registro do histórico é feito por **gatilhos do SQLite**, de modo que nenhuma tela consiga contorná-lo.
-- Gatilhos adicionais impedem a alteração e a exclusão de registros do histórico.
-- Backups e arquivos exportados podem incluir o histórico completo do período.
- 
-### Conectividade (versões futuras)
- 
-O aplicativo permanece funcional sem internet. Quando houver conexão, conteúdos remotos (regras do MEI e novidades) serão baixados, validados e armazenados em cache local. Novos valores de regras só entram em vigor após confirmação da usuária.
- 
----
- 
+
+### Decisões técnicas
+
+| Decisão | Motivo |
+|---|---|
+| Valores monetários em centavos, como inteiros | Evita erros de arredondamento de ponto flutuante |
+| Datas no fuso horário do dispositivo | Impede que vendas noturnas sejam atribuídas ao dia seguinte |
+| Exclusão lógica de vendas | Retira a venda dos totais sem perder o registro original |
+| Histórico gravado por gatilhos do SQLite | Garante a auditoria independentemente da tela que fez a alteração |
+| Regras do MEI armazenadas por ano | Permite incluir novos valores sem alterar a lógica do aplicativo |
+
 ## Regras de negócio do MEI
- 
-Valores de referência para o ano-calendário de **2027**:
- 
-| Regra | 2027 | 2026 |
-|---|---|---|
-| Limite anual de receita bruta | R$ 110.000,00 | R$ 81.000,00 |
-| Limite mensal proporcional no ano de abertura | R$ 9.166,67 | R$ 6.750,00 |
-| Salário mínimo (base do INSS) | R$ 1.743,00 | R$ 1.621,00 |
-| INSS (5% do salário mínimo) | R$ 87,15 | R$ 81,05 |
-| DAS — comércio ou indústria | R$ 89,15 | R$ 82,05 |
-| DAS — serviços | R$ 93,15 | R$ 86,05 |
-| DAS — comércio e serviços | R$ 94,15 | R$ 87,05 |
-| Funcionários permitidos | 2 | 1 |
- 
-**Observações**
- 
+
+| Regra | 2026 | 2027 |
+|---|---:|---:|
+| Limite anual de receita bruta | R$ 81.000,00 | R$ 110.000,00 |
+| Limite mensal proporcional no ano de abertura | R$ 6.750,00 | R$ 9.166,67 |
+| DAS: comércio ou indústria | R$ 82,05 | R$ 89,15 |
+| DAS: serviços | R$ 86,05 | R$ 93,15 |
+| DAS: comércio e serviços | R$ 87,05 | R$ 94,15 |
+
+- No ano de abertura, o limite é proporcional aos meses de atividade, e a fração de mês conta como mês inteiro.
 - O limite de 2027 foi estabelecido pela Lei Complementar nº 238/2026.
-- Os valores do DAS de 2027 consideram o salário mínimo anunciado pelo governo federal e a parcela de CBS/IBS. O valor definitivo é o da guia emitida no PGMEI.
-- O primeiro DAS com valores de 2027 é o da competência de janeiro, com vencimento em 22/02/2027.
-- No limite proporcional, a fração de mês conta como mês inteiro.
-- Os valores são armazenados por ano na tabela `regra_ano` e nunca ficam fixos no código.
- 
----
- 
-## Design
- 
-| Token | Valor | Uso |
-|---|---|---|
-| `primary` | `#2F6B45` | Ações principais e navegação |
-| `mint` | `#E3F1E6` | Superfícies de destaque |
-| `background` | `#F5FAF6` | Fundo das telas |
-| `accent` | `#F2C14E` | Ação de salvar e números em destaque |
-| `text` | `#1F2A22` | Texto principal |
-| `cash` | `#8A6D1F` | Dinheiro |
-| `pix` | `#2B6CB0` | Pix |
-| `debit` | `#7A5AA6` | Débito |
-| `credit` | `#A3466B` | Crédito |
- 
-- Tipografia: **Nunito**, com texto base a partir de 18 px.
-- Áreas de toque de no mínimo 48 px.
-- Contraste mínimo de 4,5:1 em todo texto.
- 
----
- 
+- O valor definitivo do DAS é o da guia emitida no PGMEI.
+
 ## Roadmap
- 
-- [ ] Banco de dados, migrações e registro de vendas
-- [ ] Vendas do dia, correções e histórico de alterações
-- [ ] Painel e detalhamento
-- [ ] Backup e restauração
+
+- [x] Registro de vendas e banco de dados
+- [x] Correções e histórico de alterações
+- [x] Painel de faturamento
+- [ ] Configurações do MEI, backup e restauração
 - [ ] Exportação em Excel e PDF
+- [ ] Tela de boas-vindas
 - [ ] Validação em campo durante uma semana de feira
 - [ ] Lembrete do DAS e relatório anual
-- [ ] Atualização remota de regras e feed de novidades
- 
----
- 
-## Contribuição
- 
-1. Crie uma branch a partir de `main`: `git checkout -b feat/nome-da-funcionalidade`
-2. Siga o padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/) nas mensagens.
-3. Garanta que `pnpm lint`, `pnpm typecheck` e `pnpm test` passem.
-4. Abra um pull request descrevendo a mudança e o motivo.
- 
-Nunca inclua no repositório chaves de assinatura (`.jks`, `.keystore`), credenciais do EAS, arquivos `.env` ou dados reais de usuárias.
- 
----
- 
+- [ ] Atualização remota das regras do MEI e feed de novidades
+
 ## Privacidade
- 
-O Feira não exige cadastro, não coleta dados pessoais e não envia informações a servidores. As vendas ficam armazenadas apenas no dispositivo e só saem dele quando a usuária gera um backup ou exporta um arquivo.
- 
----
- 
+
+O aplicativo não exige cadastro, não coleta dados pessoais e não envia informações a servidores. As vendas ficam armazenadas apenas no dispositivo.
+
 ## Aviso legal
- 
+
 Este aplicativo é uma ferramenta de organização e não substitui a orientação de um contador ou do Sebrae. As regras do MEI podem mudar; consulte sempre o [Portal do Empreendedor](https://www.gov.br/mei).
- 
----
- 
+
 ## Licença
- 
-A definir.
+
+© 2026 letxiz. Todos os direitos reservados.
+
+O código deste repositório não pode ser copiado, modificado ou distribuído sem autorização. As partes provenientes do modelo inicial do Expo seguem a licença MIT, disponível em [LICENSE-expo-template](LICENSE-expo-template).

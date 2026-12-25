@@ -1,18 +1,18 @@
 {
   "expo": {
-    "name": "Feira",
+    "name": "Banca em Dia",
     "slug": "feira-app",
     "version": "1.0.0",
     "platforms": ["android"],
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "feira",
+    "scheme": "bancaemdia",
     "userInterfaceStyle": "light",
     "ios": {
       "icon": "./assets/expo.icon"
     },
     "android": {
-      "package": "com.seunome.feira",
+      "package": "com.letxiz.bancaemdia",
       "adaptiveIcon": {
         "backgroundColor": "#E3F1E6",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
