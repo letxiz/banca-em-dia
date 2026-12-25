@@ -312,6 +312,39 @@ describe('venda esquecida', () => {
   });
 });
 
+describe('domingo de muito movimento', () => {
+  it('na segunda, os totais do domingo entram sem mexer no horário nem na média', async () => {
+    await abrirJaConhecido('2027-01-11 05:00');
+    await salvarVenda(bancoDoCelular(), { valorCent: 2000, forma: 'pix' }, as('2027-01-09 10:20'));
+    await tocar('Outros dias');
+    await tocar('Dia anterior');
+    await ver('Domingo, 10 de janeiro');
+    for (const [forma, valor] of [
+      ['dinheiro', '800'],
+      ['Pix', '650'],
+      ['débito', '300'],
+      ['crédito', '150'],
+    ]) {
+      await tocar('Anotar venda neste dia');
+      await vender(forma, valor);
+    }
+    await ver('R$ 1.900,00');
+    expect((await todas()).filter(({ data }) => data === '2027-01-10')).toHaveLength(4);
+
+    await tocar('Voltar');
+    await irPara('Painel');
+    await ver('Domingo');
+    await ver('10h às 11h');
+    await tocar('Ver detalhes');
+    await ver('Média por venda');
+    expect(screen.getAllByText('Sem contar as vendas anotadas depois.')).toHaveLength(2);
+    await ver('10h');
+    await naoVer('5h');
+    // Uma vez na barra do sábado, uma na das 10h e uma na média.
+    expect(screen.getAllByText('R$ 20,00')).toHaveLength(3);
+  });
+});
+
 describe('MEI', () => {
   it('liga, coloca a data e acompanha o limite no Painel', async () => {
     await abrirJaConhecido('2027-01-04 10:00');

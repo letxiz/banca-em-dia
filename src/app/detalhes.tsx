@@ -24,6 +24,9 @@ async function lerDetalhes(db: Banco, hoje: string) {
 
 export default function TelaDetalhes() {
   const { dados, falhou } = useAoFocar(lerDetalhes);
+  const semHora = dados?.vendas.some(({ hora }) => hora === null) && (
+    <Text style={styles.texto}>Sem contar as vendas anotadas depois.</Text>
+  );
 
   return (
     <SafeAreaView style={styles.tela}>
@@ -41,6 +44,7 @@ export default function TelaDetalhes() {
           {dados.vendas.some(({ hora }) => hora !== null) && (
             <Cartao titulo="Horário">
               <Barras barras={porHora(dados.vendas)} />
+              {semHora}
             </Cartao>
           )}
           <Cartao titulo="Como pagaram">
@@ -53,9 +57,12 @@ export default function TelaDetalhes() {
               }))}
             />
           </Cartao>
-          <Cartao titulo="Média por venda">
-            <Text style={styles.numero}>{formatarReais(dados.mediaCent)}</Text>
-          </Cartao>
+          {dados.mediaCent !== null && (
+            <Cartao titulo="Média por venda">
+              <Text style={styles.numero}>{formatarReais(dados.mediaCent)}</Text>
+              {semHora}
+            </Cartao>
+          )}
           <Cartao titulo="Até o fim do ano">
             {dados.projecaoCent === null ? (
               <Text style={styles.texto}>

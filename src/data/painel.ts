@@ -30,7 +30,12 @@ export async function resumoDoPeriodo(
   };
 }
 
-export type UltimasSemanas = { vendas: Venda[]; totais: Totais; mediaCent: number };
+export type UltimasSemanas = {
+  vendas: Venda[];
+  totais: Totais;
+  /** `null` se nenhuma venda foi anotada no próprio dia. */
+  mediaCent: number | null;
+};
 
 /**
  * Vendas das últimas 4 semanas, para saber quando ela mais vende. São semanas inteiras para
@@ -40,10 +45,13 @@ export async function ultimasSemanas(db: Banco, hoje: string): Promise<UltimasSe
   const inicio = somarDias(hoje, -27);
   const vendas = await vendasEntre(db, inicio, hoje);
   const totais = await totaisEntre(db, inicio, hoje);
+  // A venda anotada depois pode ser o total de um dia inteiro, e não a compra de uma pessoa.
+  const naHora = vendas.filter(({ hora }) => hora !== null);
+  const somaCent = naHora.reduce((soma, { valorCent }) => soma + valorCent, 0);
   return {
     vendas,
     totais,
-    mediaCent: totais.quantidade > 0 ? Math.round(totais.totalCent / totais.quantidade) : 0,
+    mediaCent: naHora.length > 0 ? Math.round(somaCent / naHora.length) : null,
   };
 }
 
