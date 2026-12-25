@@ -7,7 +7,7 @@ import { formatarReais } from '@/utils/dinheiro';
 import { formas } from './formas';
 import { alturas, cantos, cores, fontes, tamanhos } from './tema';
 
-const DURACAO_MS = 5000;
+const DURACAO_MS = 8000;
 
 type Props = {
   venda: Venda;

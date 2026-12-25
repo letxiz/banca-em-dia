@@ -11,7 +11,7 @@ import { formas, ordemDasFormas } from '@/ui/formas';
 import { LinhaVenda } from '@/ui/linha-venda';
 import { alturas, cantos, cores, fontes, tamanhos } from '@/ui/tema';
 import { useVendaRecente } from '@/ui/venda-recente';
-import { useVendasDeHoje } from '@/ui/use-vendas-de-hoje';
+import { useVendasDoDia } from '@/ui/use-vendas-do-dia';
 import { dataPorExtenso } from '@/utils/datas';
 import { formatarReais } from '@/utils/dinheiro';
 
@@ -19,15 +19,12 @@ const QUANTAS_ULTIMAS = 3;
 // Abaixo disso, "Dinheiro" não cabe em meia tela, e os botões ficam um embaixo do outro.
 const LARGURA_PARA_DUAS_COLUNAS = 290;
 
-// Provisório: vira navegação quando as telas de correção e de vendas do dia existirem.
-const avisarEmBreve = () => Alert.alert('Em breve', 'Esta parte ainda está sendo feita.');
-
 export default function TelaVender() {
   const db = useSQLiteContext();
   const { top } = useSafeAreaInsets();
   const { width, fontScale } = useWindowDimensions();
   const duasColunas = width / fontScale >= LARGURA_PARA_DUAS_COLUNAS;
-  const { dados, falhou, recarregar } = useVendasDeHoje();
+  const { dados, falhou, recarregar } = useVendasDoDia();
   const { recente, setRecente } = useVendaRecente();
   const fecharAviso = useCallback(() => setRecente(null), [setRecente]);
 
@@ -50,27 +47,36 @@ export default function TelaVender() {
     await recarregar();
   }
 
+  function corrigir({ id }: Venda) {
+    fecharAviso();
+    router.navigate({ pathname: '/corrigir/[id]', params: { id } });
+  }
+
+  // Só as formas que já tiveram venda, para o cabeçalho não repetir os botões à toa.
+  const formasComVenda = ordemDasFormas.filter((forma) => dados && dados.totais.porForma[forma] > 0);
   const ultimas = dados?.vendas.slice(0, QUANTAS_ULTIMAS) ?? [];
 
   return (
     <View style={styles.tela}>
       <ScrollView contentContainerStyle={recente && styles.espacoDoAviso}>
         <View style={[styles.cabecalho, { paddingTop: top + 16 }]}>
-          <Text style={styles.data}>{dados ? dataPorExtenso(dados.hoje) : ' '}</Text>
+          <Text style={styles.data}>{dados ? dataPorExtenso(dados.dia) : ' '}</Text>
           <Text style={styles.rotulo}>Vendido hoje</Text>
           <Text style={styles.total} numberOfLines={1} adjustsFontSizeToFit>
             {dados ? formatarReais(dados.totais.totalCent) : ' '}
           </Text>
-          <View style={styles.chips}>
-            {ordemDasFormas.map((forma) => (
-              <View key={forma} style={styles.chip} accessible>
-                <Text style={styles.chipNome}>{formas[forma].nome}</Text>
-                <Text style={styles.chipValor}>
-                  {dados ? formatarReais(dados.totais.porForma[forma]) : ' '}
-                </Text>
-              </View>
-            ))}
-          </View>
+          {dados && formasComVenda.length > 0 && (
+            <View style={styles.chips}>
+              {formasComVenda.map((forma) => (
+                <View key={forma} style={styles.chip} accessible>
+                  <Text style={styles.chipNome}>{formas[forma].nome}</Text>
+                  <Text style={styles.chipValor}>
+                    {formatarReais(dados.totais.porForma[forma])}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          )}
         </View>
 
         <View style={styles.conteudo}>
@@ -80,9 +86,6 @@ export default function TelaVender() {
             </Text>
           )}
 
-          <Text style={styles.titulo} accessibilityRole="header">
-            Nova venda
-          </Text>
           <View style={styles.botoes}>
             {ordemDasFormas.map((forma) => {
               const { nome, cor, Icone } = formas[forma];
@@ -112,7 +115,7 @@ export default function TelaVender() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Ver todas as vendas de hoje"
-                onPress={avisarEmBreve}
+                onPress={() => router.navigate('/vendas')}
                 style={({ pressed }) => [styles.verTodas, pressed && styles.apertado]}>
                 <Text style={styles.textoVerTodas}>Ver todas</Text>
               </Pressable>
@@ -123,7 +126,7 @@ export default function TelaVender() {
               key={venda.id}
               venda={venda}
               destacada={venda.id === recente?.id}
-              onCorrigir={avisarEmBreve}
+              onCorrigir={() => corrigir(venda)}
             />
           ))}
           {dados && (

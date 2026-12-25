@@ -116,21 +116,22 @@ export async function totaisEntre(db: Banco, inicio: string, fim: string): Promi
 }
 
 /**
- * Corrige uma venda. O histórico é gravado pelo gatilho do banco.
+ * Corrige o valor e a forma de pagamento. A data e a hora são as do registro e não mudam.
+ * O histórico é gravado pelo gatilho do banco.
  * Devolve `false` se nada mudou ou se a venda não existe ou está apagada.
  */
 export async function corrigirVenda(
   db: Banco,
   id: string,
-  { valorCent, forma, hora }: { valorCent: number; forma: Forma; hora: string },
+  { valorCent, forma }: { valorCent: number; forma: Forma },
   agora = new Date(),
 ): Promise<boolean> {
   conferirValor(valorCent);
   // Salvar sem mudar nada não deve criar uma "correção" no histórico.
   const { changes } = await db.runAsync(
-    `UPDATE venda SET valor_cent = ?, forma = ?, hora = ?, editada_em = ?
-     WHERE id = ? AND apagada = 0 AND (valor_cent <> ? OR forma <> ? OR hora <> ?)`,
-    [valorCent, forma, hora, dataHoraLocal(agora), id, valorCent, forma, hora],
+    `UPDATE venda SET valor_cent = ?, forma = ?, editada_em = ?
+     WHERE id = ? AND apagada = 0 AND (valor_cent <> ? OR forma <> ?)`,
+    [valorCent, forma, dataHoraLocal(agora), id, valorCent, forma],
   );
   return changes > 0;
 }

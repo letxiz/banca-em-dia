@@ -5,6 +5,7 @@ import type { Venda } from '@/data/vendas';
 import { formatarReais } from '@/utils/dinheiro';
 
 import { formas } from './formas';
+import { Selo } from './selo';
 import { alturas, cantos, cores, fontes, tamanhos } from './tema';
 
 type Props = {
@@ -25,6 +26,7 @@ export function LinhaVenda({ venda, destacada = false, onCorrigir }: Props) {
         <Text style={styles.detalhe}>
           {nome} às {venda.hora}
         </Text>
+        {venda.corrigida && <Selo tipo="editada" />}
       </View>
       <Pressable
         accessibilityRole="button"

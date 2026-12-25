@@ -85,8 +85,12 @@ describe('totais', () => {
 describe('corrigir, apagar e restaurar', () => {
   it('corrige e guarda o antes e o depois', async () => {
     const { id } = await salvarVenda(db, { valorCent: 1800, forma: 'dinheiro' }, as(20, 58));
-    expect(await corrigirVenda(db, id, { valorCent: 2800, forma: 'pix', hora: '20:50' })).toBe(true);
-    expect(await buscarVenda(db, id)).toMatchObject({ valorCent: 2800, corrigida: true });
+    expect(await corrigirVenda(db, id, { valorCent: 2800, forma: 'pix' })).toBe(true);
+    expect(await buscarVenda(db, id)).toMatchObject({
+      valorCent: 2800,
+      hora: '20:58',
+      corrigida: true,
+    });
 
     const [alteracao, ...outras] = await listarHistorico(db);
     expect(outras).toEqual([]);
@@ -94,14 +98,14 @@ describe('corrigir, apagar e restaurar', () => {
       vendaId: id,
       acao: 'editada',
       antes: { valorCent: 1800, forma: 'dinheiro', data: DIA, hora: '20:58' },
-      depois: { valorCent: 2800, forma: 'pix', data: DIA, hora: '20:50' },
+      depois: { valorCent: 2800, forma: 'pix', data: DIA, hora: '20:58' },
     });
     expect(alteracao.feitoEm).toMatch(/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/);
   });
 
   it('salvar sem mudar nada não cria correção', async () => {
     const { id } = await salvarVenda(db, { valorCent: 1800, forma: 'pix' }, as(9));
-    expect(await corrigirVenda(db, id, { valorCent: 1800, forma: 'pix', hora: '09:00' })).toBe(false);
+    expect(await corrigirVenda(db, id, { valorCent: 1800, forma: 'pix' })).toBe(false);
     expect(await buscarVenda(db, id)).toMatchObject({ corrigida: false });
     expect(await listarHistorico(db)).toEqual([]);
   });
@@ -109,10 +113,10 @@ describe('corrigir, apagar e restaurar', () => {
   it('não corrige venda apagada nem aceita valor inválido', async () => {
     const { id } = await salvarVenda(db, { valorCent: 1800, forma: 'pix' }, as(9));
     await expect(
-      corrigirVenda(db, id, { valorCent: 0, forma: 'pix', hora: '09:00' }),
+      corrigirVenda(db, id, { valorCent: 0, forma: 'pix' }),
     ).rejects.toThrow();
     await apagarVenda(db, id);
-    expect(await corrigirVenda(db, id, { valorCent: 1, forma: 'pix', hora: '09:00' })).toBe(false);
+    expect(await corrigirVenda(db, id, { valorCent: 1, forma: 'pix' })).toBe(false);
   });
 
   it('apagar tira da lista, e restaurar traz de volta sem marcar como corrigida', async () => {
@@ -132,7 +136,7 @@ describe('histórico', () => {
   it('filtra por venda e por tipo', async () => {
     const a = await salvarVenda(db, { valorCent: 100, forma: 'pix' }, as(9));
     const b = await salvarVenda(db, { valorCent: 200, forma: 'pix' }, as(9));
-    await corrigirVenda(db, a.id, { valorCent: 150, forma: 'pix', hora: '09:00' });
+    await corrigirVenda(db, a.id, { valorCent: 150, forma: 'pix' });
     await apagarVenda(db, a.id);
     await apagarVenda(db, b.id);
     expect(await listarHistorico(db, { vendaId: a.id })).toHaveLength(2);
