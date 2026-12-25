@@ -18,7 +18,7 @@ export async function compartilharBackup(db: Banco, agora = new Date()): Promise
   const copia = await montarCopia(db, agora);
   const nome = `banca-em-dia-backup-${dataLocal(agora)}.json`;
   const arquivo = await criarArquivo(nome, JSON.stringify(copia));
-  await compartilhar(arquivo, 'application/json', 'Guardar cópia das vendas');
+  await compartilhar(arquivo, 'application/json', 'Guardar backup');
 }
 
 /** `null` se a pessoa desistiu de escolher. */

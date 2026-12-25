@@ -39,7 +39,7 @@ export function CartaoBackup({ ultimo, hoje, aoMudar }: Props) {
     const agora = new Date();
     await compartilharBackup(db, agora);
     // Marcar como feito sem perguntar daria uma segurança falsa a quem desistiu no meio.
-    Alert.alert('Conseguiu guardar a cópia?', 'Guarde fora do celular, como no Google Drive.', [
+    Alert.alert('Conseguiu guardar o backup?', 'Guarde fora do celular, como no Google Drive.', [
       { text: 'Não', style: 'cancel' },
       {
         text: 'Sim, guardei',
@@ -47,7 +47,7 @@ export function CartaoBackup({ ultimo, hoje, aoMudar }: Props) {
           fazer(async () => {
             await gravarConfig(db, 'ultimo_backup', dataHoraLocal(agora));
             aoMudar();
-          }, 'A data da cópia não foi salva'),
+          }, 'A data do backup não foi salva'),
       },
     ]);
   }
@@ -59,29 +59,29 @@ export function CartaoBackup({ ultimo, hoje, aoMudar }: Props) {
     }
     if (copia === 'invalida') {
       Alert.alert(
-        'Este arquivo não é uma cópia das vendas',
+        'Este arquivo não é um backup',
         'Procure o arquivo que começa com "banca-em-dia-backup".',
       );
       return;
     }
     if (copia === 'mais-nova') {
-      Alert.alert('Atualize o aplicativo', 'Esta cópia foi feita numa versão mais nova.');
+      Alert.alert('Atualize o aplicativo', 'Este backup foi feito numa versão mais nova.');
       return;
     }
     const faltam = (await vendasQueFaltam(db, copia)).length;
     const dia = dataFalada(copia.feitoEm.slice(0, 10), hoje);
     if (faltam === 0) {
-      Alert.alert('Nada para trazer', `As vendas da cópia de ${dia} já estão neste celular.`);
+      Alert.alert('Nada para trazer', `As vendas do backup de ${dia} já estão neste celular.`);
       return;
     }
     Alert.alert(
-      'Trazer as vendas desta cópia?',
-      `Cópia de ${dia}. Vai trazer ${quantas(faltam)}. O que já está no celular não muda.`,
+      'Restaurar este backup?',
+      `Backup de ${dia}. Vai trazer ${quantas(faltam)}. O que já está no celular não muda.`,
       [
         { text: 'Cancelar', style: 'cancel' },
         {
-          text: 'Trazer',
-          onPress: () => fazer(() => restaurar(copia), 'As vendas não voltaram'),
+          text: 'Restaurar',
+          onPress: () => fazer(() => restaurar(copia), 'O backup não foi restaurado'),
         },
       ],
     );
@@ -94,18 +94,18 @@ export function CartaoBackup({ ultimo, hoje, aoMudar }: Props) {
   }
 
   return (
-    <Cartao titulo="Cópia de segurança">
+    <Cartao titulo="Backup">
       <Text style={styles.texto}>
         {ultimo
-          ? `Última cópia: ${dataFalada(ultimo.slice(0, 10), hoje)}`
-          : 'Guarde uma cópia para não perder nada se trocar de celular.'}
+          ? `Último backup: ${dataFalada(ultimo.slice(0, 10), hoje)}`
+          : 'Guarde uma cópia das vendas fora do celular, para não perder nada.'}
       </Text>
       <Botao
-        texto="Guardar cópia das vendas"
-        onPress={() => fazer(guardar, 'A cópia não foi feita')}
+        texto="Fazer backup agora"
+        onPress={() => fazer(guardar, 'O backup não foi feito')}
       />
       <Botao
-        texto="Trazer vendas de uma cópia"
+        texto="Restaurar backup"
         onPress={() => fazer(escolher, 'Não deu para abrir o arquivo')}
       />
     </Cartao>
