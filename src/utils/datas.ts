@@ -80,3 +80,8 @@ export function lerDataDigitada(texto: string): string | null {
   // O JavaScript aceita 31/02 e vira março: se mudou, a data não existe.
   return dataLocal(new Date(Number(ano), Number(mes) - 1, Number(dia), 12)) === data ? data : null;
 }
+
+/** "às 20:58", ou "anotada depois" quando a hora da venda não é conhecida */
+export function horaFalada(hora: string | null): string {
+  return hora === null ? 'anotada depois' : `às ${hora}`;
+}

@@ -8,9 +8,6 @@
     "icon": "./assets/images/icon.png",
     "scheme": "bancaemdia",
     "userInterfaceStyle": "light",
-    "ios": {
-      "icon": "./assets/expo.icon"
-    },
     "android": {
       "package": "com.letxiz.bancaemdia",
       "adaptiveIcon": {
@@ -19,10 +16,6 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
-    },
-    "web": {
-      "output": "server",
-      "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
       "expo-router",

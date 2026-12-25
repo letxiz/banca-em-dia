@@ -10,7 +10,7 @@ export function mudancas({ antes, depois }: Pick<Alteracao, 'antes' | 'depois'>)
   const campos: Mudanca[] = [
     { antes: formatarReais(antes.valorCent), depois: formatarReais(depois.valorCent) },
     { antes: formas[antes.forma].nome, depois: formas[depois.forma].nome },
-    { antes: antes.hora, depois: depois.hora },
+    { antes: antes.hora ?? '', depois: depois.hora ?? '' },
   ];
   return campos.filter((campo) => campo.antes !== campo.depois);
 }

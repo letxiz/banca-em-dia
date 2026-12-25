@@ -2,28 +2,26 @@ import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { setStatusBarStyle } from 'expo-status-bar';
 import { useCallback } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { apagarVenda, type Venda } from '@/data/vendas';
+import { AvisoCopia } from '@/ui/aviso-copia';
 import { AvisoVendaSalva } from '@/ui/aviso-venda-salva';
+import { BotoesDeForma } from '@/ui/botoes-de-forma';
 import { formas, ordemDasFormas } from '@/ui/formas';
 import { LinhaVenda } from '@/ui/linha-venda';
-import { alturas, cantos, cores, fontes, tamanhos } from '@/ui/tema';
+import { alturas, cores, fontes, tamanhos } from '@/ui/tema';
 import { useVendaRecente } from '@/ui/venda-recente';
 import { useVendasDoDia } from '@/ui/use-vendas-do-dia';
 import { dataPorExtenso } from '@/utils/datas';
 import { formatarReais } from '@/utils/dinheiro';
 
 const QUANTAS_ULTIMAS = 3;
-// Abaixo disso, "Dinheiro" não cabe em meia tela, e os botões ficam um embaixo do outro.
-const LARGURA_PARA_DUAS_COLUNAS = 290;
 
 export default function TelaVender() {
   const db = useSQLiteContext();
   const { top } = useSafeAreaInsets();
-  const { width, fontScale } = useWindowDimensions();
-  const duasColunas = width / fontScale >= LARGURA_PARA_DUAS_COLUNAS;
   const { dados, falhou, recarregar } = useVendasDoDia();
   const { recente, setRecente } = useVendaRecente();
   const fecharAviso = useCallback(() => setRecente(null), [setRecente]);
@@ -86,40 +84,23 @@ export default function TelaVender() {
             </Text>
           )}
 
-          <View style={styles.botoes}>
-            {ordemDasFormas.map((forma) => {
-              const { nome, cor, fundo, Icone } = formas[forma];
-              return (
-                <Pressable
-                  key={forma}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Nova venda ${formas[forma].comPreposicao}`}
-                  onPress={() => router.navigate({ pathname: '/valor', params: { forma } })}
-                  style={({ pressed }) => [
-                    styles.botaoForma,
-                    { backgroundColor: fundo, flexBasis: duasColunas ? '45%' : '100%' },
-                    pressed && styles.apertado,
-                  ]}>
-                  <Icone color={cor} size={28} />
-                  <Text style={styles.textoForma}>{nome}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
+          <BotoesDeForma
+            aoEscolher={(forma) => router.navigate({ pathname: '/valor', params: { forma } })}
+          />
 
           <View style={styles.topoUltimas}>
             <Text style={styles.titulo} accessibilityRole="header">
               Últimas vendas
             </Text>
-            {ultimas.length > 0 && (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Ver todas as vendas de hoje"
-                onPress={() => router.navigate('/vendas')}
-                style={({ pressed }) => [styles.verTodas, pressed && styles.apertado]}>
-                <Text style={styles.textoVerTodas}>Ver todas</Text>
-              </Pressable>
-            )}
+            {/* Aparece mesmo sem vendas hoje: é o caminho para os outros dias. */}
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.navigate('/vendas')}
+              style={({ pressed }) => [styles.verTodas, pressed && styles.apertado]}>
+              <Text style={styles.textoVerTodas}>
+                {ultimas.length > 0 ? 'Ver todas' : 'Outros dias'}
+              </Text>
+            </Pressable>
           </View>
           {ultimas.map((venda) => (
             <LinhaVenda
@@ -136,6 +117,7 @@ export default function TelaVender() {
                 : 'Nenhuma venda hoje. Toque em Dinheiro, Pix, Débito ou Crédito para começar.'}
             </Text>
           )}
+          <AvisoCopia />
         </View>
       </ScrollView>
 
@@ -198,17 +180,6 @@ const styles = StyleSheet.create({
     color: cores.texto,
   },
   erro: { fontFamily: fontes.forte, fontSize: tamanhos.texto, color: cores.alerta },
-  botoes: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  botaoForma: {
-    flexGrow: 1,
-    minHeight: alturas.botaoForma,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    borderRadius: cantos.botao,
-  },
-  textoForma: { fontFamily: fontes.extraForte, fontSize: 20, color: cores.texto },
   topoUltimas: {
     flexDirection: 'row',
     alignItems: 'center',

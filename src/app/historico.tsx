@@ -10,7 +10,7 @@ import { agruparPorDiaEVenda, mudancas, type AlteracoesDaVenda } from '@/ui/muda
 import { Selo } from '@/ui/selo';
 import { alturas, cantos, cores, fontes, tamanhos } from '@/ui/tema';
 import { Topo } from '@/ui/topo';
-import { dataFalada, dataLocal } from '@/utils/datas';
+import { dataFalada, dataLocal, horaFalada } from '@/utils/datas';
 import { formatarReais } from '@/utils/dinheiro';
 
 const FILTROS: readonly { nome: string; acao?: Acao }[] = [
@@ -81,7 +81,7 @@ export default function TelaHistorico() {
         ListHeaderComponent={
           daVenda && (
             <Text style={styles.nomeDaVenda}>
-              Venda de {dataFalada(daVenda.data, hoje)}, às {daVenda.hora}
+              Venda de {dataFalada(daVenda.data, hoje)}, {horaFalada(daVenda.hora)}
             </Text>
           )
         }
@@ -130,8 +130,9 @@ function CartaoDaVenda({ daVenda: { vendaId, alteracoes }, dia, hoje }: PropsCar
       style={({ pressed }) => [styles.cartao, pressed && styles.apertado]}>
       {/* O dia da venda só aparece quando é diferente do dia da alteração, que já está no título. */}
       <Text style={styles.nomeDaVenda}>
-        Venda das {hora}
-        {data !== dia && ` de ${dataFalada(data, hoje)}`}
+        {hora === null
+          ? `Venda de ${dataFalada(data, hoje)}, ${horaFalada(hora)}`
+          : `Venda das ${hora}${data === dia ? '' : ` de ${dataFalada(data, hoje)}`}`}
       </Text>
       <Alteracoes lista={alteracoes} />
     </Pressable>

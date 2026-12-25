@@ -39,7 +39,7 @@ function linhasDoDia([data, vendas]: [string, Venda[]]): string {
   const total = vendas.reduce((soma, { valorCent }) => soma + valorCent, 0);
   const linhas = vendas.map(
     ({ hora, forma, valorCent }) =>
-      `<tr><td>${hora}</td><td>${formas[forma].nome}</td><td class="valor">${formatarReais(valorCent)}</td></tr>`,
+      `<tr><td>${hora ?? 'Anotada depois'}</td><td>${formas[forma].nome}</td><td class="valor">${formatarReais(valorCent)}</td></tr>`,
   );
   return `<tr class="dia"><td colspan="2">${DIAS[diaDaSemana(data)]}, ${dataCompleta(data)}</td><td class="valor">${formatarReais(total)}</td></tr>${linhas.join('')}`;
 }
@@ -52,7 +52,7 @@ function tabelaDoHistorico(historico: NonNullable<Relatorio['historico']>): stri
     const { acao, antes, depois } = descreverAlteracao(alteracao);
     const { data, hora } = alteracao.antes;
     const quando = `${dataCompleta(alteracao.feitoEm.slice(0, 10))} ${alteracao.feitoEm.slice(11, 16)}`;
-    return `<tr><td>${dataCompleta(data)} ${hora}</td><td>${acao}</td><td>${antes}</td><td>${depois}</td><td>${quando}</td></tr>`;
+    return `<tr><td>${dataCompleta(data)} ${hora ?? ''}</td><td>${acao}</td><td>${antes}</td><td>${depois}</td><td>${quando}</td></tr>`;
   });
   return `<table><thead><tr><th>Venda</th><th>O que houve</th><th>Antes</th><th>Depois</th><th>Mudou em</th></tr></thead><tbody>${linhas.join('')}</tbody></table>`;
 }

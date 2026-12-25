@@ -1,4 +1,4 @@
-import { lerCopia, montarCopia, restaurarCopia, type Copia } from './backup';
+import { lerCopia, montarCopia, precisaDeCopia, restaurarCopia, type Copia } from './backup';
 import { gravarConfig, lerConfig } from './config';
 import { prepararBanco, type Banco } from './db';
 import { listarHistorico } from './historico';
@@ -113,5 +113,23 @@ describe('arquivo errado', () => {
   it('reconhece um backup feito por uma versão mais nova do app', async () => {
     const copia = await montarCopia(antigo, NOITE);
     expect(lerCopia(JSON.stringify({ ...copia, versao: 2 }))).toBe('mais-nova');
+  });
+});
+
+describe('aviso para guardar uma cópia', () => {
+  it('aparece uma semana depois da primeira venda', async () => {
+    expect(await precisaDeCopia(antigo, '2026-12-31')).toBe(false); // nada para guardar
+    await salvarVenda(antigo, { valorCent: 1000, forma: 'pix' }, NOITE);
+    expect(await precisaDeCopia(antigo, '2026-12-30')).toBe(false);
+    expect(await precisaDeCopia(antigo, '2026-12-31')).toBe(true);
+  });
+
+  it('some depois da cópia e só volta se houver venda nova', async () => {
+    await salvarVenda(antigo, { valorCent: 1000, forma: 'pix' }, NOITE);
+    await gravarConfig(antigo, 'ultimo_backup', '2026-12-25 10:00:00');
+    expect(await precisaDeCopia(antigo, '2027-02-01')).toBe(false);
+    await salvarVenda(antigo, { valorCent: 1000, forma: 'pix' }, new Date(2026, 11, 26, 9));
+    expect(await precisaDeCopia(antigo, '2026-12-31')).toBe(false);
+    expect(await precisaDeCopia(antigo, '2027-01-01')).toBe(true);
   });
 });

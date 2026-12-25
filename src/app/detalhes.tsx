@@ -38,9 +38,11 @@ export default function TelaDetalhes() {
           <Cartao titulo="Dia da semana">
             <Barras barras={porDia(dados.vendas)} />
           </Cartao>
-          <Cartao titulo="Horário">
-            <Barras barras={porHora(dados.vendas)} />
-          </Cartao>
+          {dados.vendas.some(({ hora }) => hora !== null) && (
+            <Cartao titulo="Horário">
+              <Barras barras={porHora(dados.vendas)} />
+            </Cartao>
+          )}
           <Cartao titulo="Como pagaram">
             <Barras
               barras={ordemDasFormas.map((forma) => ({

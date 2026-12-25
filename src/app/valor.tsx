@@ -11,14 +11,16 @@ import { Teclado } from '@/ui/teclado';
 import { alturas, cantos, cores, fontes, tamanhos } from '@/ui/tema';
 import { Topo } from '@/ui/topo';
 import { useVendaRecente } from '@/ui/venda-recente';
+import { dataFalada, dataLocal } from '@/utils/datas';
 import { digitar, formatarDigitado, lerReais } from '@/utils/dinheiro';
 
 export default function TelaValor() {
-  const { forma } = useLocalSearchParams<{ forma: string }>();
-  return ehForma(forma) ? <ValorDaVenda forma={forma} /> : <Redirect href="/" />;
+  const { forma, data } = useLocalSearchParams<{ forma: string; data?: string }>();
+  return ehForma(forma) ? <ValorDaVenda forma={forma} data={data} /> : <Redirect href="/" />;
 }
 
-function ValorDaVenda({ forma }: { forma: Forma }) {
+/** `data` só vem quando é uma venda esquecida de outro dia. */
+function ValorDaVenda({ forma, data }: { forma: Forma; data?: string }) {
   const db = useSQLiteContext();
   const { setRecente } = useVendaRecente();
   const [texto, setTexto] = useState('');
@@ -33,7 +35,11 @@ function ValorDaVenda({ forma }: { forma: Forma }) {
     }
     salvando.current = true;
     try {
-      setRecente(await salvarVenda(db, { valorCent, forma }));
+      const venda = await salvarVenda(db, { valorCent, forma, data });
+      // O aviso com "Desfazer" fica na tela Vender, que só mostra as vendas de hoje.
+      if (!data) {
+        setRecente(venda);
+      }
     } catch (erro) {
       console.error('Falha ao salvar a venda:', erro);
       salvando.current = false;
@@ -42,7 +48,11 @@ function ValorDaVenda({ forma }: { forma: Forma }) {
     }
     // Sem vibração em alguns aparelhos: não é motivo para avisar erro.
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-    router.dismissTo('/');
+    if (data) {
+      router.back();
+    } else {
+      router.dismissTo('/');
+    }
   }
 
   return (
@@ -52,6 +62,11 @@ function ValorDaVenda({ forma }: { forma: Forma }) {
       {/* Rola em telas baixas; nas altas, o valor ocupa o espaço que sobra. */}
       <ScrollView contentContainerStyle={styles.conteudo}>
         <View style={styles.areaValor} accessible accessibilityLiveRegion="polite">
+          {data && (
+            <Text style={styles.rotulo}>
+              Venda de {dataFalada(data, dataLocal(new Date()))}
+            </Text>
+          )}
           <Text style={styles.rotulo}>Quanto foi?</Text>
           <Text
             style={[styles.valor, texto === '' && styles.valorVazio]}

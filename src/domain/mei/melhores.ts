@@ -3,7 +3,7 @@ import { diaDaSemana } from '@/utils/datas';
 /** Só o necessário para as contas. Vendas apagadas não devem entrar na lista. */
 export type VendaParaResumo = {
   data: string; // 'YYYY-MM-DD'
-  hora: string; // 'HH:MM'
+  hora: string | null; // 'HH:MM', ou `null` se não é conhecida
   valorCent: number;
 };
 
@@ -14,7 +14,9 @@ export type MelhorDia = { diaSemana: number; totalCent: number };
 export function somaPorHora(vendas: readonly VendaParaResumo[]): number[] {
   const somas = new Array<number>(24).fill(0);
   for (const { hora, valorCent } of vendas) {
-    somas[Number(hora.slice(0, 2))] += valorCent;
+    if (hora !== null) {
+      somas[Number(hora.slice(0, 2))] += valorCent;
+    }
   }
   return somas;
 }
